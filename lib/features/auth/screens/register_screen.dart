@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:phone_form_field/phone_form_field.dart';
-import 'package:rafeek_app/core/app_options/controllers/app_options_controller.dart';
 import 'package:rafeek_app/core/widgets/country_picker_field.dart';
-import 'package:rafeek_app/core/widgets/custom_dropdown_field.dart';
 import 'package:rafeek_app/core/widgets/custom_phone_field.dart';
 import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 
@@ -32,7 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   TextEditingController passwordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
   String country = '';
-  String systemType = '';
   bool acceptedTerms = false;
   String? _emailServerError;
   String? _phoneServerError;
@@ -89,15 +86,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       height: 65.w,
                       width: 65.w,
                       margin: EdgeInsets.only(bottom: 10.h),
+                      padding: EdgeInsets.all(15.w),
                       decoration: BoxDecoration(
                         color: Theme.of(context).primaryColor,
-                        image: DecorationImage(image: AssetImage(Images.layer)),
                         borderRadius: BorderRadius.circular(
                           Dimensions.radiusLarge,
                         ),
                       ),
+                      child: Image.asset(Images.layer, fit: BoxFit.contain),
                     ),
-
                     Text(
                       'create_account'.tr,
                       style: TextStyle(
@@ -201,43 +198,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   setState(() {
                                     country = countryCode;
                                   });
-                                },
-                              ),
-                              SizedBox(height: 12.h),
-                              GetBuilder<AppOptionsController>(
-                                builder: (appOptions) {
-                                  return CustomDropdownFormField<String>(
-                                    label: 'diet_plan'.tr,
-                                    hint: 'choose_your_diet'.tr,
-                                    icon: Icons.dns_outlined,
-                                    validator: (value) {
-                                      if (value == null ||
-                                          value.trim().isEmpty) {
-                                        return 'please_select_diet_plan'.tr;
-                                      }
-                                      return null;
-                                    },
-                                    required: true,
-                                    items: appOptions.systemTypes
-                                        .map(
-                                          (e) => DropdownMenuItem(
-                                            value: e.key,
-                                            child: Text(
-                                              e.label,
-                                              style: TextStyle(
-                                                fontSize:
-                                                    Dimensions.fontSizeSmall.sp,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
-                                    onChanged: (value) {
-                                      setState(() {
-                                        systemType = value!;
-                                      });
-                                    },
-                                  );
                                 },
                               ),
                               SizedBox(height: 12.h),
@@ -357,7 +317,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       passwordConfirmation: confirmPasswordController.text,
       phoneNumber: phoneController.value.international,
       country: country,
-      systemType: systemType,
       terms: acceptedTerms,
     );
     final errors = await authController.register(model);

@@ -10,7 +10,12 @@ extension DateTimeExtinsion on DateTime {
   }
 
   bool isSameDate(DateTime second) {
-    return year == second.year && month == second.month && day == second.day;
+    final firstLocal = toLocal();
+    final secondLocal = second.toLocal();
+
+    return firstLocal.year == secondLocal.year &&
+        firstLocal.month == secondLocal.month &&
+        firstLocal.day == secondLocal.day;
   }
 
   String get formatDoseDate {
@@ -19,5 +24,9 @@ extension DateTimeExtinsion on DateTime {
 
   String get formatNotificationDate {
     return DateFormat('HH:mm yyyy/MM/dd').format(toLocal());
+  }
+
+  String get formatDoseTime {
+    return DateFormat.jm().format(toLocal());
   }
 }

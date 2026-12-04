@@ -18,6 +18,7 @@ class AppConstants {
   static const String me = '$_auth/me';
   static const String logout = '$_auth/logout';
   static const String logoutAll = '$_auth/logout-all';
+  static const String devices = '/api/devices';
 
   // Options
   static const String options = '/api/options';
@@ -36,6 +37,8 @@ class AppConstants {
   static const String home = '/api/home';
   static const String water = '/api/water';
   static const String injections = '/api/injections';
+  static const String injectionsSettings = '/api/injection-settings';
+
   static const String notifications = '/api/notifications';
   static String notificationRead(String id) => '$notifications/$id/read';
   static const String notificationsReadAll = '$notifications/read-all';

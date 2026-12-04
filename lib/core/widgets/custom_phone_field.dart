@@ -46,7 +46,6 @@ class CustomPhoneField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final String initialCountryCode;
 
-  // Server validation error
   final String? serverError;
 
   const CustomPhoneField({
@@ -86,6 +85,7 @@ class CustomPhoneField extends StatefulWidget {
 
 class _CustomPhoneFieldState extends State<CustomPhoneField> {
   final TextEditingController _searchController = TextEditingController();
+
   final TextEditingController _phoneTextController = TextEditingController();
 
   final List<Country> _countries = CountryService().getAll();
@@ -196,50 +196,57 @@ class _CustomPhoneFieldState extends State<CustomPhoneField> {
             ],
           ),
         ),
+
         SizedBox(height: 6.h),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildCountryButton(theme),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: CustomTextField(
-                controller: _phoneTextController,
-                focusNode: widget.focusNode,
-                hint: 'enter_your_phone'.tr,
-                keyboardType: TextInputType.phone,
-                textInputAction: widget.textInputAction,
-                enabled: widget.enabled,
-                autofocus: widget.autofocus,
-                readOnly: widget.readOnly,
-                inputFormatters: widget.inputFormatters,
-                fontSize: widget.fontSize,
-                hintFontSize: widget.hintFontSize,
-                fillColor: widget.fillColor,
-                borderColor: _errorText != null
-                    ? errorBorderColor
-                    : widget.borderColor,
-                focusedBorderColor: _errorText != null
-                    ? errorBorderColor
-                    : widget.focusedBorderColor,
-                errorBorderColor: errorBorderColor,
-                borderRadius: widget.borderRadius,
-                contentPadding: widget.contentPadding,
-                showBorder: widget.showBorder,
-                showError: false,
-                prefixIcon: Icons.phone,
-                externalValidator: _runValidator,
-                onChanged: _handleChanged,
-                onEditingComplete: _handleEditingComplete,
-                onSubmitted: (_) {
-                  widget.onSubmitted?.call(
-                    widget.phoneController?.value ?? _phoneNumber,
-                  );
-                },
+
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildCountryButton(theme),
+
+              SizedBox(width: 8.w),
+
+              Expanded(
+                child: CustomTextField(
+                  controller: _phoneTextController,
+                  focusNode: widget.focusNode,
+                  hint: 'enter_your_phone'.tr,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: widget.textInputAction,
+                  enabled: widget.enabled,
+                  autofocus: widget.autofocus,
+                  readOnly: widget.readOnly,
+                  inputFormatters: widget.inputFormatters,
+                  fontSize: widget.fontSize,
+                  hintFontSize: widget.hintFontSize,
+                  fillColor: widget.fillColor,
+                  borderColor: _errorText != null
+                      ? errorBorderColor
+                      : widget.borderColor,
+                  focusedBorderColor: _errorText != null
+                      ? errorBorderColor
+                      : widget.focusedBorderColor,
+                  errorBorderColor: errorBorderColor,
+                  borderRadius: widget.borderRadius,
+                  contentPadding: widget.contentPadding,
+                  showBorder: widget.showBorder,
+                  showError: false,
+                  prefixIcon: Icons.phone,
+                  externalValidator: _runValidator,
+                  onChanged: _handleChanged,
+                  onEditingComplete: _handleEditingComplete,
+                  onSubmitted: (_) {
+                    widget.onSubmitted?.call(
+                      widget.phoneController?.value ?? _phoneNumber,
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+
         if (_errorText != null && _errorText!.isNotEmpty)
           CustomValidatorWidget(message: _errorText!),
       ],
@@ -374,9 +381,13 @@ class _CustomPhoneFieldState extends State<CustomPhoneField> {
             child: Column(
               children: [
                 const CustomSheetHandle(),
+
                 _buildCountryHeader(sheetContext),
+
                 _buildCountrySearch(searchCountries),
+
                 SizedBox(height: 10.h),
+
                 Expanded(
                   child: _filteredCountries.isEmpty
                       ? Center(child: Text('no_results_found'.tr))
@@ -505,7 +516,7 @@ class _CustomPhoneFieldState extends State<CustomPhoneField> {
         onTap: _showCountryPicker,
         borderRadius: BorderRadius.circular(widget.borderRadius.r),
         child: Container(
-          height: 45.h,
+          height: double.infinity,
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           decoration: BoxDecoration(
             color: backgroundColor,

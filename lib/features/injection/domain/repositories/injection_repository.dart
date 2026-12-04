@@ -16,4 +16,20 @@ class InjectionRepository implements InjectionRepositoryInterface {
   Future<Response> saveDose(double dose) {
     return apiClient.postData(AppConstants.injections, {"dose": dose});
   }
+
+  @override
+  Future<Response<dynamic>> getInjectionsSettings() {
+    return apiClient.getData(AppConstants.injectionsSettings);
+  }
+
+  @override
+  Future<Response<dynamic>> updateInjectionsSettings(
+    bool isEnabled,
+    String injectionName,
+  ) {
+    return apiClient.putData(AppConstants.injectionsSettings, {
+      "enabled": isEnabled,
+      "injection_name": injectionName,
+    });
+  }
 }

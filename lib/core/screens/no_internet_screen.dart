@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
+import 'package:rafeek_app/helper/route_helper.dart';
 import 'package:rafeek_app/util/dimensions.dart';
 import 'package:rafeek_app/util/images.dart';
 
@@ -32,15 +34,21 @@ class NoInternetScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(40.w, 20.h, 40.w, 0),
+            padding: EdgeInsets.fromLTRB(45.w, 10.h, 45.w, 15.h),
             child: Text(
               'check_internet_connection'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.outlineVariant,
-                fontSize: Dimensions.fontSizeLarge.sp,
+                fontSize: Dimensions.fontSizeMedium.sp,
               ),
             ),
+          ),
+          CustomButtonWidget(
+            onPressed: () => Get.offAllNamed(RouteHelper.authCheck),
+            buttonText: 'retry'.tr,
+            transparent: true,
+            textColor: Theme.of(context).primaryColor,
           ),
         ],
       ),

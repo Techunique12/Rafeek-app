@@ -81,141 +81,146 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             return _buildEmptyNotification(colors);
           }
 
-          return ListView.separated(
-            controller: _scrollController,
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-            itemCount: items.length + (controller.isLoadingMore ? 1 : 0),
-            separatorBuilder: (_, _) => SizedBox(height: 12.h),
-            itemBuilder: (context, index) {
-              // Loading indicator at the end of the list.
-              if (index >= items.length) {
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  child: const Center(
-                    child: CircularProgressIndicator.adaptive(),
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              await controller.getNotifications();
+            },
+            child: ListView.separated(
+              controller: _scrollController,
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+              itemCount: items.length + (controller.isLoadingMore ? 1 : 0),
+              separatorBuilder: (_, _) => SizedBox(height: 12.h),
+              itemBuilder: (context, index) {
+                // Loading indicator at the end of the list.
+                if (index >= items.length) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    child: const Center(
+                      child: CircularProgressIndicator.adaptive(),
+                    ),
+                  );
+                }
+
+                final notification = items[index];
+                final isUnread = !notification.isRead;
+                final type = notification.data.type.toLowerCase();
+
+                final Color iconColor;
+                final IconData iconData;
+
+                switch (type) {
+                  case 'water':
+                    iconColor = const Color(0xFF2589D8);
+                    iconData = Icons.water_drop_rounded;
+                    break;
+
+                  case 'calories':
+                    iconColor = const Color(0xFFEA8841);
+                    iconData = Icons.local_fire_department_rounded;
+                    break;
+
+                  case 'injection':
+                    iconColor = const Color(0xFF8E6BC8);
+                    iconData = Icons.vaccines_rounded;
+                    break;
+
+                  default:
+                    iconColor = colors.primary;
+                    iconData = Icons.notifications_active_rounded;
+                }
+
+                return InkWell(
+                  onTap: () {
+                    if (isUnread) {
+                      controller.markNotificationAsRead(
+                        notificationId: notification.id,
+                      );
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(20.r),
+                  child: Container(
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: isUnread
+                          ? colors.surface
+                          : colors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: isUnread
+                            ? colors.primary.withValues(alpha: 0.18)
+                            : colors.outlineVariant.withValues(alpha: 0.35),
+                      ),
+                      boxShadow: [
+                        if (isUnread)
+                          BoxShadow(
+                            color: colors.onSurface.withValues(alpha: 0.12),
+                            blurRadius: 12.r,
+                            offset: Offset(0, 4.h),
+                          ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(iconData, color: iconColor, size: 24.sp),
+                            Text(
+                              '  ${notification.data.title}',
+                              style: TextStyle(
+                                fontSize: Dimensions.fontSizeDefault.sp,
+                                fontWeight: isUnread
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: colors.onSurface,
+                                height: 1.4,
+                              ),
+                            ),
+                            Spacer(),
+                            Text(
+                              notification.createdAt?.formatNotificationDate ??
+                                  '',
+                              style: TextStyle(
+                                fontSize: Dimensions.fontSizeExtraSmall.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 10.h),
+                        Text(
+                          notification.data.body,
+                          style: TextStyle(
+                            fontSize: Dimensions.fontSizeSmall.sp,
+                            color: colors.onSurfaceVariant,
+                            height: 1.6,
+                          ),
+                        ),
+                        SizedBox(height: 10.h),
+
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              color: isUnread
+                                  ? Color(0xffEFC144)
+                                  : Color(0xff44EF69),
+                              size: Dimensions.iconSizeExtraSmall.sp,
+                            ),
+                            SizedBox(width: 8.h),
+                            Text(
+                              isUnread ? 'unread'.tr : 'read'.tr,
+                              style: TextStyle(
+                                fontSize: Dimensions.fontSizeExtraSmall.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 );
-              }
-
-              final notification = items[index];
-              final isUnread = !notification.isRead;
-              final type = notification.data.type.toLowerCase();
-
-              final Color iconColor;
-              final IconData iconData;
-
-              switch (type) {
-                case 'water':
-                  iconColor = const Color(0xFF2589D8);
-                  iconData = Icons.water_drop_rounded;
-                  break;
-
-                case 'calories':
-                  iconColor = const Color(0xFFEA8841);
-                  iconData = Icons.local_fire_department_rounded;
-                  break;
-
-                case 'injection':
-                  iconColor = const Color(0xFF8E6BC8);
-                  iconData = Icons.vaccines_rounded;
-                  break;
-
-                default:
-                  iconColor = colors.primary;
-                  iconData = Icons.notifications_active_rounded;
-              }
-
-              return InkWell(
-                onTap: () {
-                  if (isUnread) {
-                    controller.markNotificationAsRead(
-                      notificationId: notification.id,
-                    );
-                  }
-                },
-                borderRadius: BorderRadius.circular(20.r),
-                child: Container(
-                  padding: EdgeInsets.all(16.w),
-                  decoration: BoxDecoration(
-                    color: isUnread
-                        ? colors.surface
-                        : colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: isUnread
-                          ? colors.primary.withValues(alpha: 0.18)
-                          : colors.outlineVariant.withValues(alpha: 0.35),
-                    ),
-                    boxShadow: [
-                      if (isUnread)
-                        BoxShadow(
-                          color: colors.onSurface.withValues(alpha: 0.12),
-                          blurRadius: 12.r,
-                          offset: Offset(0, 4.h),
-                        ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(iconData, color: iconColor, size: 24.sp),
-                          Text(
-                            '  ${notification.data.title}',
-                            style: TextStyle(
-                              fontSize: Dimensions.fontSizeDefault.sp,
-                              fontWeight: isUnread
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: colors.onSurface,
-                              height: 1.4,
-                            ),
-                          ),
-                          Spacer(),
-                          Text(
-                            notification.createdAt?.formatNotificationDate ??
-                                '',
-                            style: TextStyle(
-                              fontSize: Dimensions.fontSizeExtraSmall.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10.h),
-                      Text(
-                        notification.data.body,
-                        style: TextStyle(
-                          fontSize: Dimensions.fontSizeSmall.sp,
-                          color: colors.onSurfaceVariant,
-                          height: 1.6,
-                        ),
-                      ),
-                      SizedBox(height: 10.h),
-
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.circle,
-                            color: isUnread
-                                ? Color(0xffEFC144)
-                                : Color(0xff44EF69),
-                            size: Dimensions.iconSizeExtraSmall.sp,
-                          ),
-                          SizedBox(width: 8.h),
-                          Text(
-                            isUnread ? 'unread'.tr : 'read'.tr,
-                            style: TextStyle(
-                              fontSize: Dimensions.fontSizeExtraSmall.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+              },
+            ),
           );
         },
       ),

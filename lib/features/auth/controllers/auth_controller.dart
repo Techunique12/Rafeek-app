@@ -7,6 +7,7 @@ import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 import 'package:rafeek_app/features/auth/domain/models/register_model.dart';
 import 'package:rafeek_app/features/auth/domain/models/user_model.dart';
 import 'package:rafeek_app/features/auth/domain/repositories/auth_repositories_interface.dart';
+import 'package:rafeek_app/features/notification/services/notification_service.dart';
 import 'package:rafeek_app/helper/handel_error_helper.dart';
 import 'package:rafeek_app/helper/route_helper.dart';
 
@@ -97,6 +98,8 @@ class AuthController extends GetxController {
 
         await authRepository.saveToken(token.toString());
 
+        await _registerPushDevice();
+
         Get.offAllNamed(RouteHelper.profileSetup);
         return null;
       }
@@ -139,7 +142,6 @@ class AuthController extends GetxController {
 
       if (statusCode >= 200 && statusCode < 300) {
         final body = response.body;
-
         final token = body['token'];
 
         if (token == null || token.toString().isEmpty) {
@@ -150,14 +152,15 @@ class AuthController extends GetxController {
 
         await authRepository.saveToken(token.toString());
 
-        if (isRememberMe != null) {
-          _isRememberMe = isRememberMe;
-        }
+        await _registerPushDevice();
 
-        if (_isRememberMe) {
-          authRepository.saveCredentials(email, password);
-        } else {
-          authRepository.clearCredentials();
+        // Remember Me handling
+        if (isRememberMe == true) {
+          _isRememberMe = true;
+          await authRepository.saveCredentials(email, password);
+        } else if (isRememberMe == false) {
+          _isRememberMe = false;
+          await authRepository.clearCredentials();
         }
 
         if (_user?.age == null) {
@@ -227,6 +230,8 @@ class AuthController extends GetxController {
       final Response response = await authRepository.logout();
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.find<NotificationService>().onLogout();
+
         await authRepository.clearToken();
 
         _user = null;
@@ -423,6 +428,29 @@ class AuthController extends GetxController {
     } finally {
       _isLoading = false;
       update();
+    }
+  }
+
+  Future<void> _registerPushDevice() async {
+    try {
+      final notificationService = Get.find<NotificationService>();
+
+      await notificationService.registerDeviceAfterLogin(
+        registerDevice: (token) async {
+          final response = await authRepository.registerDevice(token);
+
+          final statusCode = response.statusCode ?? 0;
+
+          if (statusCode < 200 || statusCode >= 300) {
+            debugPrint('Register device failed: $statusCode');
+          }
+
+          debugPrint('Push device registered successfully');
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('Register push device error: $e');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 

@@ -35,4 +35,6 @@ abstract class AuthRepositoriesInterface {
   );
 
   Future<Response> deleteAccount(String password);
+
+  Future<Response> registerDevice(String token);
 }

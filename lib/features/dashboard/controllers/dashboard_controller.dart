@@ -194,6 +194,20 @@ class DashboardController extends GetxController {
     update();
   }
 
+  void updateUsesWeightLossInjections(bool enabled) {
+    final currentSummary = _summary;
+
+    if (currentSummary == null) return;
+
+    _summary = currentSummary.copyWith(
+      injection: currentSummary.injection.copyWith(
+        usesWeightLossInjections: enabled,
+      ),
+    );
+
+    update();
+  }
+
   void addConsumedCalories(int calories) {
     final currentSummary = _summary;
 

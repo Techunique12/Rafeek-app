@@ -55,50 +55,58 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Widget _buildNormalPage() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge.w),
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(widget.coverImage),
-          fit: BoxFit.cover,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Background
+        Image.asset(widget.coverImage, fit: BoxFit.cover),
+
+        // Bottom Gradient Shadow
+        _buildBottomShadow(),
+
+        // Content
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeLarge.w,
+          ),
+          child: Column(
+            children: [
+              SizedBox(height: 60.h),
+
+              _buildRafeekIcon(),
+
+              const Spacer(),
+
+              OnboardingProgressWidget(),
+
+              SizedBox(height: 15.h),
+
+              Text(
+                widget.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: Dimensions.fontSizeExtraLarge.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              SizedBox(height: 20.h),
+
+              Text(
+                'onboarding_description'.tr,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: Dimensions.fontSizeDefault.sp,
+                  color: Colors.white,
+                ),
+              ),
+
+              SizedBox(height: 140.h),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          SizedBox(height: 60.h),
-
-          _buildRafeekIcon(),
-
-          Spacer(),
-
-          OnboardingProgressWidget(),
-
-          SizedBox(height: 15.h),
-
-          Text(
-            widget.title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: Dimensions.fontSizeExtraLarge.sp,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          SizedBox(height: 20.h),
-
-          Text(
-            'onboarding_description'.tr,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: Dimensions.fontSizeDefault.sp,
-              color: Colors.white,
-            ),
-          ),
-
-          SizedBox(height: 140.h),
-        ],
-      ),
+      ],
     );
   }
 
@@ -140,6 +148,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
               opacity: value,
               child: Image.asset(widget.coverImage, fit: BoxFit.cover),
             ),
+
+            // Bottom Gradient Shadow
+            Opacity(opacity: value, child: _buildBottomShadow()),
 
             // Content
             Opacity(
@@ -204,6 +215,31 @@ class _OnboardingPageState extends State<OnboardingPage> {
     );
   }
 
+  Widget _buildBottomShadow() {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 280.h,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.25),
+                Colors.black.withValues(alpha: 0.65),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildRafeekIcon({double? logoWidth, double? logoHeight}) {
     final bool isEnglish = Get.locale?.languageCode == 'en';
 
@@ -215,7 +251,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       logo,
       width: logoWidth ?? (isEnglish ? null : 91.w),
       height: logoHeight ?? 91.h,
-      fit: isEnglish ? BoxFit.contain : BoxFit.contain,
+      fit: BoxFit.contain,
     );
   }
 }

@@ -29,9 +29,6 @@ const Map<String, String> ar = {
   'enter_your_phone': 'أدخل رقم الهاتف',
   'select_country': 'اختر الدولة',
   'search_country': 'ابحث عن دولة',
-  'diet_plan': 'النظام الغذائي',
-  'choose_your_diet': 'اختر نظامك',
-  'please_select_diet_plan': 'يرجى اختيار خطة غذائية',
   'remember_me': 'تذكرني',
   'logout': 'تسجيل الخروج',
   'logout_confirmation': 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
@@ -157,13 +154,11 @@ const Map<String, String> ar = {
   'protein': 'بروتين',
   'carbs': 'كربوهيدرات',
   'fats': 'دهون',
-  'your_plan': 'نظامك: @plan',
+  'active_reatment': 'علاجك النشط',
   'achievement_percentage': 'نسبة الإنجاز',
   'middle_solution': 'الحل الوسط',
   'water': 'الماء',
   'water_cups': '@current / @total كوب · 250 مل للكوب',
-  'weight_loss_injections': 'حقن التخسيس',
-  'injection_taken': 'تم أخذ الحقنة',
 
   // Navigation
   'home': 'الرئيسية',
@@ -240,6 +235,17 @@ const Map<String, String> ar = {
   'dose_date': 'تاريخ الجرعة',
   'ml': 'مل',
   'no_dose_recorded': 'لم يتم تسجيل أي جرعة بعد',
+  "injection_history_load_error": "تعذر تحميل سجل الجرعات",
+  "injection_taken_today": "تم تسجيل جرعة اليوم بالفعل الساعة @time",
+  'weight_loss_injections': 'حقن التخسيس',
+  'injection_taken': 'تم أخذ الحقنة',
+  'enable_injection': 'تفعيل حقن التخسيس',
+  'manage_injection_treatment': 'متابعة وإدارة حقن التخسيس',
+  'injection_name': 'اسم الحقنة',
+  'injection_disabled_description':
+      'متابعة حقن التخسيس غير مفعّلة حاليًا. يمكنك تفعيلها من الإعدادات لتسجيل جرعاتك ومتابعة علاجك.',
+  'injection_enabled_successfully': 'تم تفعيل متابعة حقن التخسيس بنجاح',
+  'injection_disabled_successfully': 'تم إيقاف متابعة حقن التخسيس',
 
   // Let's Talk
   "let's_talk": 'تعالى نتفاهم',
@@ -329,6 +335,7 @@ const Map<String, String> ar = {
   'log_today_weight': 'سجّل وزن اليوم',
   'weight_range_error': 'الوزن يجب أن يكون بين @min و@max @unit',
   'weight_logged_successfully': 'تم تسجيل الوزن بنجاح',
+  "no_weight_chart_data": "لا توجد بيانات لعرض مخطط الوزن",
 
   // Meal
   'meal_name': 'اسم الوجبة',

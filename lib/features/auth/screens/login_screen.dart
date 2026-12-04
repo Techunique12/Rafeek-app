@@ -105,15 +105,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           height: 65.w,
                           width: 65.w,
                           margin: EdgeInsets.only(bottom: 10.h),
+                          padding: EdgeInsets.all(15.w),
                           decoration: BoxDecoration(
                             color: Theme.of(context).primaryColor,
-                            image: DecorationImage(
-                              image: AssetImage(Images.layer),
-                            ),
                             borderRadius: BorderRadius.circular(
                               Dimensions.radiusLarge,
                             ),
                           ),
+                          child: Image.asset(Images.layer, fit: BoxFit.contain),
                         ),
 
                         Text(
@@ -386,7 +385,9 @@ class _LoginScreenState extends State<LoginScreen> {
     await authController.login(
       email: emailController.text.trim(),
       password: passwordController.text,
-      isRememberMe: isUsingRememberedCredentials,
+      isRememberMe: isUsingRememberedCredentials
+          ? null
+          : authController.isRememberMe,
     );
   }
 }

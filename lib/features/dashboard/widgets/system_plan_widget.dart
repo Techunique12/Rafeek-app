@@ -42,9 +42,7 @@ class SystemPlanWidget extends StatelessWidget {
                 leading: Image.asset(Images.caloriesImage, width: 13.w),
 
                 title: Text(
-                  'your_plan'.trParams({
-                    'plan': dashboardController.systemTypeLabel,
-                  }),
+                  'active_reatment'.tr,
                   style: TextStyle(
                     color: colorScheme.onSurface,
                     fontSize: Dimensions.fontSizeDefault.sp,

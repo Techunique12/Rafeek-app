@@ -17,7 +17,6 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
   static const double _pixelsPerTenth = 10.0;
 
   late final ScrollController _scrollController;
-
   late double _currentWeight;
 
   @override
@@ -28,6 +27,9 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
 
     _currentWeight = controller.weight;
 
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
 
@@ -35,10 +37,6 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
 
       _scrollController.jumpTo(offset);
     });
-
-    _scrollController = ScrollController();
-
-    _scrollController.addListener(_onScroll);
   }
 
   @override
@@ -56,7 +54,6 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
     double weight = _minValue + (offset / _pixelsPerTenth) / 10;
 
     weight = (weight * 10).round() / 10;
-
     weight = weight.clamp(_minValue, _maxValue);
 
     if (weight == _currentWeight) return;
@@ -107,11 +104,10 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
         SizedBox(height: 30.h),
 
         SizedBox(
-          height: 120.h,
+          height: 140.h,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final viewportWidth = constraints.maxWidth;
-
               final sidePadding = viewportWidth / 2;
 
               final scaleWidth =
@@ -126,11 +122,9 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
                     scrollDirection: Axis.horizontal,
                     reverse: true,
                     physics: const BouncingScrollPhysics(),
-
                     child: SizedBox(
                       width: scaleWidth,
-                      height: 120.h,
-
+                      height: 140.h,
                       child: CustomPaint(
                         painter: WeightScalePainter(
                           colorScheme: colorScheme,
@@ -143,13 +137,10 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
                     ),
                   ),
 
-                  // ==================================================
-                  // Center Indicator
-                  // ==================================================
                   IgnorePointer(
                     child: SizedBox(
                       width: 16.w,
-                      height: 116.h,
+                      height: 140.h,
                       child: CustomPaint(
                         painter: WeightIndicatorPainter(
                           color: colorScheme.primary,
@@ -166,10 +157,6 @@ class _WeightScaleWidgetState extends State<WeightScaleWidget> {
     );
   }
 }
-
-// ================================================================
-// Weight Scale Painter
-// ================================================================
 
 class WeightScalePainter extends CustomPainter {
   final ColorScheme colorScheme;
@@ -208,10 +195,6 @@ class WeightScalePainter extends CustomPainter {
     final totalTicks = ((maxValue - minValue) * 10).round();
 
     for (int i = 0; i <= totalTicks; i++) {
-      // مهم:
-      // نضيف sidePadding حتى أول علامة تبدأ
-      // في منتصف الشاشة عند الوصول إليها.
-
       final x = sidePadding + (i * pixelsPerTenth);
 
       final isMajor = i % 10 == 0;
@@ -225,7 +208,7 @@ class WeightScalePainter extends CustomPainter {
         tickHeight = 55.h;
       }
 
-      final y = (120.h - tickHeight) / 2;
+      final y = (100.h - tickHeight) / 2;
 
       final paint = isMajor
           ? majorPaint
@@ -235,11 +218,9 @@ class WeightScalePainter extends CustomPainter {
 
       canvas.drawLine(Offset(x, y), Offset(x, y + tickHeight), paint);
 
-      // ==========================================================
-      // Numbers
-      // ==========================================================
+      // Odd Numbers Only
 
-      if (isMajor) {
+      if (i % 20 == 10) {
         final value = minValue + (i / 10);
 
         textPainter.text = TextSpan(
@@ -253,7 +234,7 @@ class WeightScalePainter extends CustomPainter {
 
         textPainter.layout();
 
-        textPainter.paint(canvas, Offset(x - textPainter.width / 2, 100.h));
+        textPainter.paint(canvas, Offset(x - textPainter.width / 2, 110.h));
       }
     }
   }
@@ -261,13 +242,12 @@ class WeightScalePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant WeightScalePainter oldDelegate) {
     return oldDelegate.colorScheme != colorScheme ||
-        oldDelegate.sidePadding != sidePadding;
+        oldDelegate.sidePadding != sidePadding ||
+        oldDelegate.minValue != minValue ||
+        oldDelegate.maxValue != maxValue ||
+        oldDelegate.pixelsPerTenth != pixelsPerTenth;
   }
 }
-
-// ================================================================
-// Center Indicator
-// ================================================================
 
 class WeightIndicatorPainter extends CustomPainter {
   final Color color;
@@ -281,39 +261,31 @@ class WeightIndicatorPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final path = Path();
-
     const radius = 8.0;
 
-    path.moveTo(size.width * 0.15 + radius, 0);
+    final centerX = size.width / 2;
+    final bottomWidth = 4.w;
+    final bottomHalfWidth = bottomWidth / 2;
 
-    path.lineTo(size.width * 0.95 - radius, 0);
+    final narrowingStart = size.height * 0.15;
 
-    path.quadraticBezierTo(size.width * 0.95, 0, size.width * 0.95, radius);
-
-    path.lineTo(size.width * 0.68, size.height - radius);
-
-    path.quadraticBezierTo(
-      size.width * 0.68,
-      size.height,
-      size.width * 0.68 - radius,
-      size.height,
-    );
-
-    path.lineTo(size.width * 0.42 + radius, size.height);
-
-    path.quadraticBezierTo(
-      size.width * 0.42,
-      size.height,
-      size.width * 0.42,
-      size.height - radius,
-    );
-
-    path.lineTo(size.width * 0.15, radius);
-
-    path.quadraticBezierTo(size.width * 0.15, 0, size.width * 0.15 + radius, 0);
-
-    path.close();
+    final path = Path()
+      ..moveTo(radius, 0)
+      ..lineTo(size.width - radius, 0)
+      ..quadraticBezierTo(size.width, 0, size.width, radius)
+      // بداية التضييق من أعلى
+      ..lineTo(size.width, narrowingStart)
+      ..quadraticBezierTo(
+        size.width,
+        size.height * 0.75,
+        centerX + bottomHalfWidth,
+        size.height,
+      )
+      ..lineTo(centerX - bottomHalfWidth, size.height)
+      ..quadraticBezierTo(0, size.height * 0.75, 0, narrowingStart)
+      ..lineTo(0, radius)
+      ..quadraticBezierTo(0, 0, radius, 0)
+      ..close();
 
     canvas.drawPath(path, paint);
   }

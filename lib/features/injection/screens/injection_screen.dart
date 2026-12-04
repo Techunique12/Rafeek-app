@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:rafeek_app/core/extension/date_time_extinsion.dart';
-import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 
+import 'package:rafeek_app/core/extension/date_time_extinsion.dart';
+
+import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
 import 'package:rafeek_app/core/widgets/custom_text_field.dart';
+
 import 'package:rafeek_app/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:rafeek_app/features/injection/controllers/injection_controller.dart';
-import 'package:rafeek_app/features/injection/domain/models/injection_response_model.dart';
+import 'package:rafeek_app/features/injection/widgets/injection_settings_widget.dart';
+
 import 'package:rafeek_app/util/app_colors.dart';
 import 'package:rafeek_app/util/dimensions.dart';
 
@@ -21,9 +24,6 @@ class InjectionScreen extends StatefulWidget {
 
 class _InjectionScreenState extends State<InjectionScreen> {
   final ScrollController _scrollController = ScrollController();
-  final TextEditingController _doseController = TextEditingController();
-
-  bool _doseInitialized = false;
 
   @override
   void initState() {
@@ -33,7 +33,12 @@ class _InjectionScreenState extends State<InjectionScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Get.find<InjectionController>().getInjectionHistory();
+
+      final controller = Get.find<InjectionController>();
+
+      if (!controller.hasLoadedHistory) {
+        controller.getInjectionHistory();
+      }
     });
   }
 
@@ -42,23 +47,18 @@ class _InjectionScreenState extends State<InjectionScreen> {
 
     final controller = Get.find<InjectionController>();
 
+    if (controller.injectionSettings?.enabled != true) return;
+    if (!controller.hasLoadedHistory) return;
+
     if (_scrollController.position.extentAfter < 200) {
       controller.loadMoreInjectionHistory();
     }
-  }
-
-  void _initializeDoseIfNeeded(InjectionController controller) {
-    if (_doseInitialized || controller.isLoading) return;
-
-    _doseController.text = controller.lastDose.toString();
-    _doseInitialized = true;
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _doseController.dispose();
     super.dispose();
   }
 
@@ -69,94 +69,304 @@ class _InjectionScreenState extends State<InjectionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'your_plan'.trParams({'plan': ''}).replaceAll(':', ''),
+          'active_reatment'.tr,
           style: TextStyle(
             fontSize: Dimensions.fontSizeLarge.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              _showInjectionSettingsSheet(Get.find<InjectionController>());
+            },
+            icon: Icon(Icons.settings_outlined, size: 24.sp),
+            tooltip: 'injection_settings'.tr,
+          ),
+          SizedBox(width: 5.w),
+        ],
       ),
       body: GetBuilder<DashboardController>(
         builder: (dashboardController) {
           return GetBuilder<InjectionController>(
             builder: (injectionController) {
-              _initializeDoseIfNeeded(injectionController);
-
-              final history = injectionController.history;
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 15.h),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'achievement_percentage'.tr,
-                          style: TextStyle(
-                            color: colorScheme.onSurface,
-                            fontSize: Dimensions.fontSizeExtraSmall.sp,
-                          ),
+              return RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  await Future.wait([
+                    injectionController.getInjectionSettings(),
+                    injectionController.getInjectionHistory(),
+                  ]);
+                },
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Dimensions.paddingSizeDefault,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 15.h),
+                            _buildAchievement(colorScheme, dashboardController),
+                            SizedBox(height: 15.h),
+                          ],
                         ),
-                        Text(
-                          '${dashboardController.mealsLogged}/'
-                          '${dashboardController.mealsTotal}',
-                          style: TextStyle(
-                            color: colorScheme.onSurface,
-                            fontSize: Dimensions.fontSizeExtraSmall.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: 10.h),
-
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10.r),
-                      child: LinearProgressIndicator(
-                        minHeight: 8.h,
-                        value: dashboardController.planPercent,
-                        color: AppColors.proteinColor,
-                        backgroundColor: const Color(0xff0D3E2A),
                       ),
                     ),
 
-                    SizedBox(height: 15.h),
-                    if (!injectionController.injectionTakenToday &&
-                        !injectionController.isLoading)
-                      _buildDailyDose(colorScheme, injectionController),
-
-                    SizedBox(height: 20.h),
-
-                    Text(
-                      'dose_date'.tr,
-                      style: TextStyle(
-                        fontSize: Dimensions.fontSizeDefault.sp,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-
-                    SizedBox(height: 5.h),
-
-                    Expanded(
-                      child: _buildHistory(
-                        colorScheme,
-                        injectionController,
-                        history,
-                      ),
-                    ),
+                    ..._buildContentSlivers(colorScheme, injectionController),
                   ],
                 ),
               );
             },
           );
         },
+      ),
+    );
+  }
+
+  void _showInjectionSettingsSheet(InjectionController controller) {
+    final settings = controller.injectionSettings;
+
+    if (settings == null) {
+      showCustomSnackBar('please_wait'.tr);
+      return;
+    }
+
+    Get.bottomSheet(
+      InjectionSettingsWidget(settings: settings),
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Dimensions.radiusDefault.r),
+        ),
+      ),
+      enableDrag: true,
+    );
+  }
+
+  Widget _buildAchievement(
+    ColorScheme colorScheme,
+    DashboardController controller,
+  ) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'achievement_percentage'.tr,
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontSize: Dimensions.fontSizeExtraSmall.sp,
+              ),
+            ),
+            Text(
+              '${controller.mealsLogged}/${controller.mealsTotal}',
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontSize: Dimensions.fontSizeExtraSmall.sp,
+              ),
+            ),
+          ],
+        ),
+
+        SizedBox(height: 10.h),
+
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10.r),
+          child: LinearProgressIndicator(
+            minHeight: 8.h,
+            value: controller.planPercent,
+            color: AppColors.proteinColor,
+            backgroundColor: const Color(0xff0D3E2A),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildContentSlivers(
+    ColorScheme colorScheme,
+    InjectionController controller,
+  ) {
+    if (controller.injectionSettings == null) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: CircularProgressIndicator.adaptive()),
+        ),
+      ];
+    }
+
+    // Initial loading
+    if (controller.isLoading && !controller.hasLoadedHistory) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: CircularProgressIndicator.adaptive()),
+        ),
+      ];
+    }
+
+    // Failed to load history
+    if (!controller.hasLoadedHistory) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _buildLoadError(colorScheme),
+        ),
+      ];
+    }
+
+    final bool isEnabled = controller.injectionSettings!.enabled;
+    final bool hasHistory = controller.history.isNotEmpty;
+
+    return [
+      // Injection status and daily dose
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!isEnabled)
+                _buildInjectionDisabled(colorScheme)
+              else if (controller.injectionTakenToday)
+                _buildAlreadyTakenMessage(colorScheme, controller)
+              else
+                _buildDailyDose(colorScheme, controller),
+
+              // History title only when history exists
+              if (hasHistory) ...[
+                SizedBox(height: 20.h),
+                Text(
+                  'dose_date'.tr,
+                  style: TextStyle(
+                    fontSize: Dimensions.fontSizeDefault.sp,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: 5.h),
+              ],
+            ],
+          ),
+        ),
+      ),
+
+      // Show history regardless of injection enabled status
+      if (hasHistory)
+        _buildHistorySliver(colorScheme, controller)
+      else
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Text(
+              isEnabled
+                  ? 'no_results_found'.tr
+                  : 'injection_disabled_description'.tr,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: Dimensions.fontSizeSmall.sp,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  Widget _buildInjectionDisabled(ColorScheme colorScheme) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 16.h),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline,
+            color: colorScheme.onSurfaceVariant,
+            size: 24.sp,
+          ),
+
+          SizedBox(width: 10.w),
+
+          Expanded(
+            child: Text(
+              'injection_disabled_description'.tr,
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontSize: Dimensions.fontSizeSmall.sp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadError(ColorScheme colorScheme) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline, size: 40.sp),
+
+          SizedBox(height: 12.h),
+
+          Text(
+            'injection_history_load_error'.tr,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: Dimensions.fontSizeDefault.sp,
+              color: colorScheme.onSurface,
+            ),
+          ),
+
+          SizedBox(height: 12.h),
+
+          CustomButtonWidget(
+            onPressed: () {
+              Get.find<InjectionController>().getInjectionHistory();
+            },
+            buttonText: 'retry'.tr,
+            transparent: true,
+            textColor: colorScheme.primary,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAlreadyTakenMessage(
+    ColorScheme colorScheme,
+    InjectionController controller,
+  ) {
+    final time = controller.todayInjection?.takenAt?.formatDoseTime ?? '-';
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle_outline, color: Colors.green, size: 24.sp),
+
+          SizedBox(width: 10.w),
+
+          Expanded(
+            child: Text(
+              'injection_taken_today'.trParams({'time': time}),
+              style: TextStyle(
+                color: colorScheme.onSurface,
+                fontSize: Dimensions.fontSizeSmall.sp,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -182,22 +392,16 @@ class _InjectionScreenState extends State<InjectionScreen> {
         children: [
           CustomTextField(
             label: 'daily_dose_ml'.tr,
-            controller: _doseController,
+            hint: '0.0',
+            controller: controller.doseController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textInputAction: TextInputAction.done,
           ),
 
           CustomButtonWidget(
-            onPressed: () async {
-              final dose = double.tryParse(_doseController.text.trim());
-
-              if (dose == null || !dose.isFinite || dose <= 0) {
-                showCustomSnackBar('please_enter_valid_dose'.tr);
-                return;
-              }
-
-              await controller.saveDose(dose: dose);
-            },
+            onPressed: controller.canSaveDose
+                ? () => _saveDose(controller)
+                : null,
             buttonText: 'save_dose'.tr,
             height: Dimensions.buttonHeight.h,
             width: Dimensions.buttonWidth.w,
@@ -210,48 +414,49 @@ class _InjectionScreenState extends State<InjectionScreen> {
     );
   }
 
-  Widget _buildHistory(
+  Future<void> _saveDose(InjectionController controller) async {
+    final dose = double.tryParse(controller.doseController.text.trim());
+
+    if (dose == null || !dose.isFinite || dose <= 0) {
+      showCustomSnackBar('please_enter_valid_dose'.tr);
+      return;
+    }
+
+    await controller.saveDose(dose: dose);
+  }
+
+  Widget _buildHistorySliver(
     ColorScheme colorScheme,
     InjectionController controller,
-    List<InjectionRecordModel> history,
   ) {
-    if (controller.isLoading) {
-      return const Center(child: CircularProgressIndicator.adaptive());
-    }
+    final history = controller.history;
 
-    if (history.isEmpty) {
-      return Center(
-        child: Text(
-          'no_results_found'.tr,
-          style: TextStyle(
-            fontSize: Dimensions.fontSizeSmall.sp,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-      );
-    }
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeDefault,
+        vertical: 5.h,
+      ),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          if (index >= history.length) {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: const Center(child: CircularProgressIndicator.adaptive()),
+            );
+          }
 
-    return ListView.separated(
-      controller: _scrollController,
-      padding: EdgeInsets.only(top: 5.h, bottom: 20.h),
-      itemCount: history.length + (controller.isLoadingMore ? 1 : 0),
-      separatorBuilder: (_, _) => SizedBox(height: 10.h),
-      itemBuilder: (context, index) {
-        if (index >= history.length) {
+          final injection = history[index];
+
           return Padding(
-            padding: EdgeInsets.symmetric(vertical: 12.h),
-            child: const Center(child: CircularProgressIndicator.adaptive()),
+            padding: EdgeInsets.only(bottom: 10.h),
+            child: _buildDoseItem(
+              colorScheme,
+              date: injection.takenAt?.formatDoseDate ?? '-',
+              amount: injection.dose.toString(),
+            ),
           );
-        }
-
-        final injection = history[index];
-
-        return _buildDoseItem(
-          colorScheme,
-          date: injection.takenAt!.formatDoseDate,
-          amount: injection.dose.toString(),
-        );
-      },
+        }, childCount: history.length + (controller.isLoadingMore ? 1 : 0)),
+      ),
     );
   }
 

@@ -1,4 +1,4 @@
-import 'package:get/get_connect/http/src/response/response.dart';
+import 'package:get/get.dart';
 import 'package:rafeek_app/api/api_client.dart';
 import 'package:rafeek_app/features/auth/domain/models/register_model.dart';
 import 'package:rafeek_app/features/auth/domain/repositories/auth_repositories_interface.dart';
@@ -131,5 +131,14 @@ class AuthRepositories implements AuthRepositoriesInterface {
       AppConstants.deleteAccount,
       body: {'password': password},
     );
+  }
+
+  @override
+  Future<Response<dynamic>> registerDevice(String token) {
+    String platform = GetPlatform.isAndroid ? 'android' : 'ios';
+    return apiClient.postData(AppConstants.devices, {
+      'token': token,
+      'platform': platform,
+    });
   }
 }

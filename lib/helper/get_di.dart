@@ -9,6 +9,7 @@ import 'package:rafeek_app/features/auth/domain/repositories/auth_repositories.d
 import 'package:rafeek_app/features/auth/domain/repositories/auth_repositories_interface.dart';
 import 'package:rafeek_app/core/food/domain/repositories/food_repository.dart';
 import 'package:rafeek_app/core/food/domain/repositories/food_repository_interface.dart';
+import 'package:rafeek_app/features/notification/services/notification_service.dart';
 import 'package:rafeek_app/util/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +20,11 @@ Future<void> init() async {
 
   Get.put<LocalizationController>(
     LocalizationController(prefs: sharedPreferences),
+    permanent: true,
+  );
+
+  await Get.putAsync<NotificationService>(
+    () => NotificationService().init(),
     permanent: true,
   );
 

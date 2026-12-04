@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rafeek_app/core/app_options/controllers/app_options_controller.dart';
 
 import 'package:rafeek_app/features/auth/controllers/auth_controller.dart';
 import 'package:rafeek_app/features/onboarding/domain/repositories/onboarding_repository_interface.dart';
@@ -79,6 +80,13 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
       Get.offAllNamed(RouteHelper.onboarding);
       return;
     }
+
+    // Load public app options before authentication check.
+    final optionsController = Get.find<AppOptionsController>();
+
+    await optionsController.getOptionsTypes(forceRefresh: true);
+
+    if (!mounted) return;
 
     final isAuthenticated = await authController.getMe();
 

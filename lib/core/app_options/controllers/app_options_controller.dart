@@ -10,8 +10,8 @@ class AppOptionsController extends GetxController {
 
   AppOptionsController({required this.appOptionsRepository});
 
-  final List<OptionsTypesModel> _systemTypes = [];
-  List<OptionsTypesModel> get systemTypes => _systemTypes;
+  final List<OptionsTypesModel> _injectionNames = [];
+  List<OptionsTypesModel> get injectionNames => _injectionNames;
 
   final List<OptionsTypesModel> _activityLevels = [];
   List<OptionsTypesModel> get activityLevels => _activityLevels;
@@ -20,15 +20,12 @@ class AppOptionsController extends GetxController {
   List<GoalModel> get goals => _goals;
 
   bool isLoading = false;
+  bool hasLoaded = false;
 
-  @override
-  void onInit() {
-    super.onInit();
-    getOptionsTypes();
-  }
-
-  Future<void> getOptionsTypes() async {
+  Future<void> getOptionsTypes({bool forceRefresh = false}) async {
     if (isLoading) return;
+
+    if (hasLoaded && !forceRefresh) return;
 
     isLoading = true;
     update();
@@ -37,12 +34,13 @@ class AppOptionsController extends GetxController {
       final Response response = await appOptionsRepository.getOptionsTypes();
 
       if (response.statusCode != 200 || response.body is! Map) {
+        debugPrint('Get options failed: ${response.statusCode}');
         return;
       }
 
       final data = Map<String, dynamic>.from(response.body);
 
-      final newSystemTypes = (data['system_types'] as List? ?? [])
+      final newInjectionNames = (data['injection_names'] as List? ?? [])
           .map((e) => OptionsTypesModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
 
@@ -54,9 +52,9 @@ class AppOptionsController extends GetxController {
           .map((e) => GoalModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
 
-      _systemTypes
+      _injectionNames
         ..clear()
-        ..addAll(newSystemTypes);
+        ..addAll(newInjectionNames);
 
       _activityLevels
         ..clear()
@@ -65,12 +63,17 @@ class AppOptionsController extends GetxController {
       _goals
         ..clear()
         ..addAll(newGoals);
-    } catch (e, stackTrace) {
+
+      hasLoaded = true;
+    } catch (e) {
       debugPrint('Error getting options: $e');
-      debugPrint('$stackTrace');
     } finally {
       isLoading = false;
       update();
     }
+  }
+
+  void resetLoaded() {
+    hasLoaded = false;
   }
 }

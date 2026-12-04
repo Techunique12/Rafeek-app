@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rafeek_app/core/app_options/controllers/app_options_controller.dart';
 import 'package:rafeek_app/helper/route_helper.dart';
 import 'package:rafeek_app/util/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,6 +75,10 @@ class LocalizationController extends GetxController
     _isNavigating = true;
 
     try {
+      final optionsController = Get.find<AppOptionsController>();
+
+      optionsController.resetLoaded();
+
       await Get.offAllNamed(RouteHelper.authCheck);
     } finally {
       _isNavigating = false;

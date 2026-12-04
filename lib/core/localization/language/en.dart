@@ -29,9 +29,6 @@ const Map<String, String> en = {
   'enter_your_phone': 'Enter your phone number',
   'select_country': 'Select Country',
   'search_country': 'Search Country',
-  'diet_plan': 'Diet Plan',
-  'choose_your_diet': 'Choose your diet',
-  'please_select_diet_plan': 'Please select a diet plan',
   'remember_me': 'Remember Me',
   'logout': 'Log Out',
   'logout_confirmation': 'Are you sure you want to logout?',
@@ -164,13 +161,11 @@ const Map<String, String> en = {
   'protein': 'Protein',
   'carbs': 'Carbs',
   'fats': 'Fats',
-  'your_plan': 'Your Plan: @plan',
+  'active_reatment': 'Active Treatment',
   'achievement_percentage': 'Achievement Percentage',
   'middle_solution': 'Middle Solution',
   'water': 'Water',
   'water_cups': '@current / @total cups · 250 ml per cup',
-  'weight_loss_injections': 'Weight Loss Injections',
-  'injection_taken': 'Injection Taken',
 
   // Navigation
   'home': 'Home',
@@ -249,6 +244,18 @@ const Map<String, String> en = {
   'dose_date': 'Dose date',
   'ml': 'ml',
   'no_dose_recorded': 'No dose recorded yet',
+  "injection_history_load_error": "Unable to load injection history",
+  "injection_taken_today": "Today's dose was already recorded at @time",
+  'weight_loss_injections': 'Weight Loss Injections',
+  'injection_taken': 'Injection Taken',
+  'enable_injection': 'Enable weight-loss injections',
+  'manage_injection_treatment': 'Track and manage your weight-loss injections',
+  'injection_name': 'Injection Name',
+  'injection_disabled_description':
+      'Weight-loss injection tracking is currently disabled. You can enable it from settings to record your doses and track your treatment.',
+  'injection_enabled_successfully':
+      'Weight-loss injection tracking enabled successfully',
+  'injection_disabled_successfully': 'Weight-loss injection tracking disabled',
 
   // Let's Talk
   "let's_talk": "Let's Talk",
@@ -339,6 +346,7 @@ const Map<String, String> en = {
   'log_today_weight': "Log Today's Weight",
   'weight_range_error': 'Weight must be between @min and @max @unit',
   'weight_logged_successfully': 'Weight logged successfully',
+  "no_weight_chart_data": "No weight chart data available",
 
   // Meal
   'meal_name': 'Meal Name',

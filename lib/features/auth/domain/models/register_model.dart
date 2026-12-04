@@ -5,7 +5,6 @@ class RegisterModel {
   final String passwordConfirmation;
   final String phoneNumber;
   final String country;
-  final String systemType;
   final bool terms;
   final String? deviceName;
 
@@ -16,7 +15,6 @@ class RegisterModel {
     required this.passwordConfirmation,
     required this.phoneNumber,
     required this.country,
-    required this.systemType,
     required this.terms,
     this.deviceName,
   });
@@ -28,7 +26,6 @@ class RegisterModel {
     String? passwordConfirmation,
     String? phoneNumber,
     String? country,
-    String? systemType,
     bool? terms,
     String? deviceName,
   }) {
@@ -39,7 +36,6 @@ class RegisterModel {
       passwordConfirmation: passwordConfirmation ?? this.passwordConfirmation,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       country: country ?? this.country,
-      systemType: systemType ?? this.systemType,
       terms: terms ?? this.terms,
       deviceName: deviceName ?? this.deviceName,
     );
@@ -53,7 +49,6 @@ class RegisterModel {
       'password_confirmation': passwordConfirmation,
       'phone_number': phoneNumber,
       'country': country,
-      'system_type': systemType,
       'terms': terms,
       'device_name': deviceName,
     };
