@@ -7,6 +7,7 @@ import 'package:rafeek_app/core/localization/model/goal_model.dart';
 
 import 'package:rafeek_app/core/widgets/custom_dialog_widget.dart';
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
+import 'package:rafeek_app/core/widgets/loading_overlay_widget.dart';
 import 'package:rafeek_app/core/widgets/premium_gate.dart';
 import 'package:rafeek_app/features/auth/controllers/auth_controller.dart';
 import 'package:rafeek_app/features/auth/domain/models/user_model.dart';
@@ -510,6 +511,7 @@ class ProfileScreen extends StatelessWidget {
       onPressed: () => _showDeleteAccountConfirmation(context, authController),
       buttonText: 'delete_account'.tr,
       transparent: true,
+      isLoading: authController.isDeletingAccount,
       textColor: colorScheme.primary,
       decoration: TextDecoration.underline,
     );
@@ -530,7 +532,12 @@ class ProfileScreen extends StatelessWidget {
 
           // User does not have a password
           if (authController.user?.hasPassword == false) {
-            await authController.deleteAccount(password: '');
+            Get.showOverlay(
+              asyncFunction: () async {
+                await authController.deleteAccount(password: '');
+              },
+              loadingWidget: const LoadingOverlayWidget(),
+            );
             return;
           }
 

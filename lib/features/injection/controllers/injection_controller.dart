@@ -76,12 +76,6 @@ class InjectionController extends GetxController {
       !injectionTakenToday &&
       !_isLoadingSettings;
 
-  @override
-  void onInit() {
-    super.onInit();
-    getInjectionSettings();
-  }
-
   Future<void> getInjectionHistory() async {
     if (_isLoading || _isLoadingMore || _isLoadingSave) return;
 
@@ -158,7 +152,7 @@ class InjectionController extends GetxController {
   }
 
   Future<void> saveDose({required double dose}) async {
-    if (!canSaveDose) return;
+    if (!canSaveDose || _isLoadingSave) return;
 
     if (!dose.isFinite || dose <= 0) {
       debugPrint('Invalid injection dose: $dose');
@@ -171,38 +165,52 @@ class InjectionController extends GetxController {
     try {
       final response = await injectionRepository.saveDose(dose);
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final now = DateTime.now();
+      final statusCode = response.statusCode ?? 0;
 
-        // Temporary local ID.
-        // Replace with the server ID if the POST response provides one.
-        final newRecord = InjectionRecordModel(
-          id: -now.microsecondsSinceEpoch,
-          dose: dose,
-          takenAt: now,
-        );
+      if (statusCode >= 200 && statusCode < 300) {
+        if (response.body is! Map) {
+          debugPrint('Invalid save dose response: ${response.body}');
+          return;
+        }
 
-        // Add new dose to the beginning of history
-        _injection = _injection!.copyWith(
-          data: [newRecord, ...history],
-          total: _injection!.total + 1,
-          from: 1,
-          to: (_injection!.to ?? history.length) + 1,
-        );
+        final responseBody = Map<String, dynamic>.from(response.body);
 
-        doseController.text = dose.toString();
+        // Parse the actual record returned by the server.
+        final newRecord = InjectionRecordModel.fromJson(responseBody);
 
-        // Update dashboard
+        // Parse the updated injection status.
+        final statusJson = responseBody['status'];
+
+        final updatedStatus = statusJson is Map
+            ? InjectionStatusModel.fromJson(
+                Map<String, dynamic>.from(statusJson),
+              )
+            : _injection?.status;
+
+        // Update injection history and status.
+        if (_injection != null) {
+          _injection = _injection!.copyWith(
+            data: [newRecord, ...history],
+            total: _injection!.total + 1,
+            from: 1,
+            to: (_injection!.to ?? history.length) + 1,
+            status: updatedStatus,
+          );
+        }
+
+        doseController.text = newRecord.dose.toString();
+
+        // Update dashboard using server data.
         if (Get.isRegistered<DashboardController>()) {
           Get.find<DashboardController>().updateInjection(
-            dose: dose,
-            lastTakenAt: now,
+            dose: newRecord.dose,
+            lastTakenAt: newRecord.takenAt ?? DateTime.now(),
           );
         }
 
         debugPrint('Injection dose saved successfully');
       } else {
-        debugPrint('Error saving dose: ${response.statusCode}');
+        debugPrint('Error saving dose: $statusCode - ${response.body}');
       }
     } catch (e, stackTrace) {
       debugPrint('Error saving dose: $e');

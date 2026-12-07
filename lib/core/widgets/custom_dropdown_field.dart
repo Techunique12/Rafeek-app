@@ -111,8 +111,13 @@ class _CustomDropdownFormFieldState<T>
     required FormFieldState<T> field,
     required ThemeData theme,
   }) {
+    final selectedValue = widget.items.any((item) => item.value == field.value)
+        ? field.value
+        : null;
+
     return DropdownButtonFormField<T>(
-      initialValue: field.value,
+      key: ValueKey(selectedValue),
+      initialValue: selectedValue,
       hint: widget.hint != null
           ? Text(
               widget.hint!,

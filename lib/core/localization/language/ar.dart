@@ -32,6 +32,7 @@ const Map<String, String> ar = {
   'remember_me': 'تذكرني',
   'logout': 'تسجيل الخروج',
   'logout_confirmation': 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+  "account_deleted_successfully": "تم حذف الحساب بنجاح",
 
   // OTP Verification
   'otp_verification': 'التحقق من رمز التحقق',
@@ -235,13 +236,15 @@ const Map<String, String> ar = {
   'unread': 'غير مقروءة',
 
   // Injection
-  'daily_dose_ml': 'جرعة اليوم (مل)',
+  'daily_dose': 'جرعة اليوم',
+  'weekly_dose': 'جرعة الأسبوع',
   'save_dose': 'حفظ الجرعة',
   'dose_date': 'تاريخ الجرعة',
   'ml': 'مل',
   'no_dose_recorded': 'لم يتم تسجيل أي جرعة بعد',
   "injection_history_load_error": "تعذر تحميل سجل الجرعات",
-  "injection_taken_today": "تم تسجيل جرعة اليوم بالفعل الساعة @time",
+  "injection_token": "تم تسجيل جرعة @dose بتاريخ @date الساعة @time",
+  "next_injection_date": "الجرعة القادمة: @date",
   'weight_loss_injections': 'حقن التخسيس',
   'injection_taken': 'تم أخذ الحقنة',
   'enable_injection': 'تفعيل حقن التخسيس',
@@ -503,4 +506,5 @@ const Map<String, String> ar = {
   'password_same_as_current':
       'كلمة المرور الجديدة يجب أن تكون مختلفة عن كلمة المرور الحالية.',
   'password_reset_failed': 'فشل في تغيير كلمة المرور.',
+  "session_expired": "انتهت صلاحية الجلسة",
 };

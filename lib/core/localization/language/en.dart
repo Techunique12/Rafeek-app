@@ -32,6 +32,7 @@ const Map<String, String> en = {
   'remember_me': 'Remember Me',
   'logout': 'Log Out',
   'logout_confirmation': 'Are you sure you want to logout?',
+  "account_deleted_successfully": "Account deleted successfully",
 
   // OTP Verification
   'otp_verification': 'OTP Verification',
@@ -245,13 +246,15 @@ const Map<String, String> en = {
   'unread': 'Unread',
 
   // Injection
-  'daily_dose_ml': 'Daily dose (ml)',
+  'daily_dose': 'Daily dose',
+  'weekly_dose': 'Weekly dose',
   'save_dose': 'Save dose',
   'dose_date': 'Dose date',
   'ml': 'ml',
   'no_dose_recorded': 'No dose recorded yet',
   "injection_history_load_error": "Unable to load injection history",
-  "injection_taken_today": "Today's dose was already recorded at @time",
+  "injection_token": "Dose @dose recorded on @date at @time",
+  "next_injection_date": "Next dose: @date",
   'weight_loss_injections': 'Weight Loss Injections',
   'injection_taken': 'Injection Taken',
   'enable_injection': 'Enable weight-loss injections',
@@ -515,4 +518,5 @@ Last Updated: @time
   'password_same_as_current':
       'The new password must be different from your current password.',
   'password_reset_failed': 'Failed to reset password.',
+  "session_expired": "Your session has expired",
 };

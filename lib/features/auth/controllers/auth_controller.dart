@@ -26,6 +26,9 @@ class AuthController extends GetxController {
   bool _hasConnectionError = false;
   bool get hasConnectionError => _hasConnectionError;
 
+  bool _isDeletingAccount = false;
+  bool get isDeletingAccount => _isDeletingAccount;
+
   UserModel? _user;
   UserModel? get user => _user;
 
@@ -401,9 +404,9 @@ class AuthController extends GetxController {
   }
 
   Future<void> deleteAccount({required String password}) async {
-    if (_isLoading) return;
+    if (_isDeletingAccount) return;
 
-    _isLoading = true;
+    _isDeletingAccount = true;
     update();
 
     try {
@@ -412,7 +415,21 @@ class AuthController extends GetxController {
       final int statusCode = response.statusCode ?? 0;
 
       if (statusCode >= 200 && statusCode < 300) {
-        authRepository.clearCredentials();
+        // Unregister push notifications.
+        if (Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().onLogout();
+        }
+
+        // Clear local authentication data.
+        await authRepository.clearToken();
+        await authRepository.clearCredentials();
+
+        _user = null;
+        _isRememberMe = false;
+        _hasConnectionError = false;
+
+        showCustomSnackBar('account_deleted_successfully'.tr, isError: false);
+
         Get.offAllNamed(RouteHelper.login);
         return;
       }
@@ -422,12 +439,21 @@ class AuthController extends GetxController {
         return;
       }
 
-      debugPrint('Delete account error: $statusCode');
+      if (statusCode == 401) {
+        showCustomSnackBar('session_expired'.tr);
+        return;
+      }
+
+      debugPrint('Delete account error: $statusCode - ${response.body}');
+
+      showCustomSnackBar('something_went_wrong'.tr);
     } catch (e, stackTrace) {
       debugPrint('Error deleting account: $e');
       debugPrintStack(stackTrace: stackTrace);
+
+      showCustomSnackBar('something_went_wrong'.tr);
     } finally {
-      _isLoading = false;
+      _isDeletingAccount = false;
       update();
     }
   }

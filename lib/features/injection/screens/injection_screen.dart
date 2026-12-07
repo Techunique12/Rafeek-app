@@ -3,10 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import 'package:rafeek_app/core/extension/date_time_extinsion.dart';
+import 'package:rafeek_app/core/widgets/custom_dropdown_field.dart';
 
 import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
-import 'package:rafeek_app/core/widgets/custom_text_field.dart';
 
 import 'package:rafeek_app/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:rafeek_app/features/injection/controllers/injection_controller.dart';
@@ -38,6 +38,10 @@ class _InjectionScreenState extends State<InjectionScreen> {
 
       if (!controller.hasLoadedHistory) {
         controller.getInjectionHistory();
+      }
+
+      if (controller.injectionSettings == null) {
+        controller.getInjectionSettings();
       }
     });
   }
@@ -86,42 +90,38 @@ class _InjectionScreenState extends State<InjectionScreen> {
           SizedBox(width: 5.w),
         ],
       ),
-      body: GetBuilder<DashboardController>(
-        builder: (dashboardController) {
-          return GetBuilder<InjectionController>(
-            builder: (injectionController) {
-              return RefreshIndicator.adaptive(
-                onRefresh: () async {
-                  await Future.wait([
-                    injectionController.getInjectionSettings(),
-                    injectionController.getInjectionHistory(),
-                  ]);
-                },
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeDefault,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(height: 15.h),
-                            _buildAchievement(colorScheme, dashboardController),
-                            SizedBox(height: 15.h),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    ..._buildContentSlivers(colorScheme, injectionController),
-                  ],
-                ),
-              );
+      body: GetBuilder<InjectionController>(
+        builder: (injectionController) {
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              await Future.wait([
+                injectionController.getInjectionSettings(),
+                injectionController.getInjectionHistory(),
+              ]);
             },
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Dimensions.paddingSizeDefault,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 15.h),
+                        _buildAchievement(colorScheme),
+                        SizedBox(height: 15.h),
+                      ],
+                    ),
+                  ),
+                ),
+
+                ..._buildContentSlivers(colorScheme, injectionController),
+              ],
+            ),
           );
         },
       ),
@@ -149,44 +149,45 @@ class _InjectionScreenState extends State<InjectionScreen> {
     );
   }
 
-  Widget _buildAchievement(
-    ColorScheme colorScheme,
-    DashboardController controller,
-  ) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildAchievement(ColorScheme colorScheme) {
+    return GetBuilder<DashboardController>(
+      builder: (dashboardController) {
+        return Column(
           children: [
-            Text(
-              'achievement_percentage'.tr,
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontSize: Dimensions.fontSizeExtraSmall.sp,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'achievement_percentage'.tr,
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontSize: Dimensions.fontSizeExtraSmall.sp,
+                  ),
+                ),
+                Text(
+                  '${dashboardController.mealsLogged}/${dashboardController.mealsTotal}',
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontSize: Dimensions.fontSizeExtraSmall.sp,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${controller.mealsLogged}/${controller.mealsTotal}',
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontSize: Dimensions.fontSizeExtraSmall.sp,
+
+            SizedBox(height: 10.h),
+
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10.r),
+              child: LinearProgressIndicator(
+                minHeight: 8.h,
+                value: dashboardController.planPercent,
+                color: AppColors.proteinColor,
+                backgroundColor: const Color(0xff0D3E2A),
               ),
             ),
           ],
-        ),
-
-        SizedBox(height: 10.h),
-
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10.r),
-          child: LinearProgressIndicator(
-            minHeight: 8.h,
-            value: controller.planPercent,
-            color: AppColors.proteinColor,
-            backgroundColor: const Color(0xff0D3E2A),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -209,17 +210,11 @@ class _InjectionScreenState extends State<InjectionScreen> {
       return [_buildErrorSliver(colorScheme)];
     }
 
-    final settings = controller.injectionSettings!;
     final hasHistory = controller.history.isNotEmpty;
 
     return [
       // Injection status and history title
-      _buildInjectionContentSliver(
-        colorScheme,
-        controller,
-        isEnabled: settings.enabled,
-        hasHistory: hasHistory,
-      ),
+      _buildInjectionContentSliver(colorScheme, controller),
 
       // Show history only when available
       if (hasHistory) _buildHistorySliver(colorScheme, controller),
@@ -242,10 +237,11 @@ class _InjectionScreenState extends State<InjectionScreen> {
 
   SliverPadding _buildInjectionContentSliver(
     ColorScheme colorScheme,
-    InjectionController controller, {
-    required bool isEnabled,
-    required bool hasHistory,
-  }) {
+    InjectionController controller,
+  ) {
+    final settings = controller.injectionSettings!;
+    final hasHistory = controller.history.isNotEmpty;
+
     return SliverPadding(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeDefault,
@@ -257,7 +253,7 @@ class _InjectionScreenState extends State<InjectionScreen> {
             _buildInjectionStatus(
               colorScheme,
               controller,
-              isEnabled: isEnabled,
+              isEnabled: settings.enabled,
             ),
 
             // History title only when history exists
@@ -343,8 +339,13 @@ class _InjectionScreenState extends State<InjectionScreen> {
           SizedBox(height: 12.h),
 
           CustomButtonWidget(
-            onPressed: () {
-              Get.find<InjectionController>().getInjectionHistory();
+            onPressed: () async {
+              final controller = Get.find<InjectionController>();
+
+              await Future.wait([
+                controller.getInjectionSettings(),
+                controller.getInjectionHistory(),
+              ]);
             },
             buttonText: 'retry'.tr,
             transparent: true,
@@ -359,25 +360,66 @@ class _InjectionScreenState extends State<InjectionScreen> {
     ColorScheme colorScheme,
     InjectionController controller,
   ) {
-    final time = controller.todayInjection?.takenAt?.formatDoseTime ?? '-';
+    final injection = controller.todayInjection;
+    final status = controller.injection?.status;
+
+    final takenAt = injection?.takenAt;
+    final dose = injection?.dose.toString() ?? '-';
+    final unit = controller.injectionSettings?.injection?.unit ?? 'mg';
+
+    final date = takenAt?.formatDoseDate ?? '-';
+    final time = takenAt?.formatDoseTime ?? '-';
+    final nextDate = status?.nextDoseDate?.formatDoseDate;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Row(
+      padding: EdgeInsets.symmetric(vertical: 12.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.check_circle_outline, color: Colors.green, size: 24.sp),
-
-          SizedBox(width: 10.w),
-
-          Expanded(
-            child: Text(
-              'injection_taken_today'.trParams({'time': time}),
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontSize: Dimensions.fontSizeSmall.sp,
+          Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                color: Colors.green,
+                size: 20.sp,
               ),
-            ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  'injection_token'.trParams({
+                    'dose': '$dose $unit',
+                    'date': date,
+                    'time': time,
+                  }),
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontSize: Dimensions.fontSizeSmall.sp,
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (nextDate != null) ...[
+            SizedBox(height: 8.h),
+            Row(
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  color: colorScheme.primary,
+                  size: 18.sp,
+                ),
+                SizedBox(width: 8.w),
+                Text(
+                  'next_injection_date'.trParams({'date': nextDate}),
+                  style: TextStyle(
+                    color: colorScheme.primary,
+                    fontSize: Dimensions.fontSizeSmall.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -387,6 +429,8 @@ class _InjectionScreenState extends State<InjectionScreen> {
     ColorScheme colorScheme,
     InjectionController controller,
   ) {
+    final injection = controller.injectionSettings?.injection;
+    final isWeekly = injection?.frequency == 'weekly';
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
@@ -402,14 +446,25 @@ class _InjectionScreenState extends State<InjectionScreen> {
       ),
       child: Column(
         children: [
-          CustomTextField(
-            label: 'daily_dose_ml'.tr,
+          CustomDropdownFormField<double>(
+            items: (controller.injectionSettings?.injection?.doses ?? []).map((
+              dose,
+            ) {
+              return DropdownMenuItem<double>(
+                value: dose,
+                child: Text(
+                  '$dose ${controller.injectionSettings?.injection?.unit ?? 'mg'}',
+                  style: TextStyle(fontSize: Dimensions.fontSizeSmall.sp),
+                ),
+              );
+            }).toList(),
+            label: isWeekly ? 'weekly_dose'.tr : 'daily_dose'.tr,
             hint: '0.0',
-            controller: controller.doseController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
+            initialValue: double.tryParse(controller.doseController.text),
+            onChanged: (value) {
+              controller.doseController.text = value?.toString() ?? '';
+            },
           ),
-
           CustomButtonWidget(
             onPressed: controller.canSaveDose
                 ? () => _saveDose(controller)

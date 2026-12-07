@@ -1,4 +1,5 @@
 class InjectionResponseModel {
+  final InjectionStatusModel? status;
   final int currentPage;
   final List<InjectionRecordModel> data;
   final String? firstPageUrl;
@@ -14,6 +15,7 @@ class InjectionResponseModel {
   final int total;
 
   const InjectionResponseModel({
+    this.status,
     required this.currentPage,
     required this.data,
     this.firstPageUrl,
@@ -31,6 +33,11 @@ class InjectionResponseModel {
 
   factory InjectionResponseModel.fromJson(Map<String, dynamic> json) {
     return InjectionResponseModel(
+      status: json['status'] is Map<String, dynamic>
+          ? InjectionStatusModel.fromJson(
+              json['status'] as Map<String, dynamic>,
+            )
+          : null,
       currentPage: (json['current_page'] as num?)?.toInt() ?? 1,
       data: (json['data'] as List? ?? [])
           .map(
@@ -58,6 +65,7 @@ class InjectionResponseModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'status': status?.toJson(),
       'current_page': currentPage,
       'data': data.map((item) => item.toJson()).toList(),
       'first_page_url': firstPageUrl,
@@ -75,6 +83,7 @@ class InjectionResponseModel {
   }
 
   InjectionResponseModel copyWith({
+    InjectionStatusModel? status,
     int? currentPage,
     List<InjectionRecordModel>? data,
     String? firstPageUrl,
@@ -90,6 +99,7 @@ class InjectionResponseModel {
     int? total,
   }) {
     return InjectionResponseModel(
+      status: status ?? this.status,
       currentPage: currentPage ?? this.currentPage,
       data: data ?? this.data,
       firstPageUrl: firstPageUrl ?? this.firstPageUrl,
@@ -103,6 +113,98 @@ class InjectionResponseModel {
       prevPageUrl: prevPageUrl ?? this.prevPageUrl,
       to: to ?? this.to,
       total: total ?? this.total,
+    );
+  }
+}
+
+class InjectionStatusModel {
+  final bool usesWeightLossInjections;
+  final String injectionName;
+  final String injectionNameLabel;
+  final String activeIngredient;
+  final String frequency;
+  final String frequencyLabel;
+  final DateTime? lastTakenAt;
+  final double? lastDose;
+  final bool takenOnDate;
+  final DateTime? nextDoseDate;
+
+  const InjectionStatusModel({
+    required this.usesWeightLossInjections,
+    required this.injectionName,
+    required this.injectionNameLabel,
+    required this.activeIngredient,
+    required this.frequency,
+    required this.frequencyLabel,
+    this.lastTakenAt,
+    this.lastDose,
+    required this.takenOnDate,
+    this.nextDoseDate,
+  });
+
+  factory InjectionStatusModel.fromJson(Map<String, dynamic> json) {
+    return InjectionStatusModel(
+      usesWeightLossInjections:
+          json['uses_weight_loss_injections'] as bool? ?? false,
+      injectionName: json['injection_name']?.toString() ?? '',
+      injectionNameLabel: json['injection_name_label']?.toString() ?? '',
+      activeIngredient: json['active_ingredient']?.toString() ?? '',
+      frequency: json['frequency']?.toString() ?? '',
+      frequencyLabel: json['frequency_label']?.toString() ?? '',
+      lastTakenAt: json['last_taken_at'] != null
+          ? DateTime.tryParse(json['last_taken_at'].toString())
+          : null,
+      lastDose: (json['last_dose'] as num?)?.toDouble(),
+      takenOnDate: json['taken_on_date'] as bool? ?? false,
+      nextDoseDate: json['next_dose_date'] != null
+          ? DateTime.tryParse(json['next_dose_date'].toString())
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'uses_weight_loss_injections': usesWeightLossInjections,
+      'injection_name': injectionName,
+      'injection_name_label': injectionNameLabel,
+      'active_ingredient': activeIngredient,
+      'frequency': frequency,
+      'frequency_label': frequencyLabel,
+      'last_taken_at': lastTakenAt?.toIso8601String(),
+      'last_dose': lastDose,
+      'taken_on_date': takenOnDate,
+      'next_dose_date': nextDoseDate == null
+          ? null
+          : '${nextDoseDate!.year.toString().padLeft(4, '0')}-'
+                '${nextDoseDate!.month.toString().padLeft(2, '0')}-'
+                '${nextDoseDate!.day.toString().padLeft(2, '0')}',
+    };
+  }
+
+  InjectionStatusModel copyWith({
+    bool? usesWeightLossInjections,
+    String? injectionName,
+    String? injectionNameLabel,
+    String? activeIngredient,
+    String? frequency,
+    String? frequencyLabel,
+    DateTime? lastTakenAt,
+    double? lastDose,
+    bool? takenOnDate,
+    DateTime? nextDoseDate,
+  }) {
+    return InjectionStatusModel(
+      usesWeightLossInjections:
+          usesWeightLossInjections ?? this.usesWeightLossInjections,
+      injectionName: injectionName ?? this.injectionName,
+      injectionNameLabel: injectionNameLabel ?? this.injectionNameLabel,
+      activeIngredient: activeIngredient ?? this.activeIngredient,
+      frequency: frequency ?? this.frequency,
+      frequencyLabel: frequencyLabel ?? this.frequencyLabel,
+      lastTakenAt: lastTakenAt ?? this.lastTakenAt,
+      lastDose: lastDose ?? this.lastDose,
+      takenOnDate: takenOnDate ?? this.takenOnDate,
+      nextDoseDate: nextDoseDate ?? this.nextDoseDate,
     );
   }
 }
