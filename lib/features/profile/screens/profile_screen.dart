@@ -165,7 +165,11 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       _buildLogoutButton(context, colorScheme, authController),
 
-                      _buildDeleteAccountButton(context, colorScheme),
+                      _buildDeleteAccountButton(
+                        context,
+                        colorScheme,
+                        authController,
+                      ),
                     ],
                   ),
 
@@ -500,35 +504,54 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildDeleteAccountButton(
     BuildContext context,
     ColorScheme colorScheme,
+    AuthController authController,
   ) {
     return CustomButtonWidget(
-      onPressed: () {
-        Get.dialog(
-          CustomDialogWidget(
-            title: 'delete_account_confirmation'.tr,
-            message: 'delete_account_warning'.tr,
-            confirmText: 'confirm_delete'.tr,
-            onConfirm: () async {
-              Get.bottomSheet(
-                const DeleteAcountWidget(),
-                isScrollControlled: true,
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(Dimensions.radiusDefault.r),
-                  ),
-                ),
-                enableDrag: true,
-              );
-            },
-            isDestructive: true,
-          ),
-        );
-      },
+      onPressed: () => _showDeleteAccountConfirmation(context, authController),
       buttonText: 'delete_account'.tr,
       transparent: true,
       textColor: colorScheme.primary,
       decoration: TextDecoration.underline,
+    );
+  }
+
+  void _showDeleteAccountConfirmation(
+    BuildContext context,
+    AuthController authController,
+  ) {
+    Get.dialog(
+      CustomDialogWidget(
+        title: 'delete_account_confirmation'.tr,
+        message: 'delete_account_warning'.tr,
+        confirmText: 'confirm_delete'.tr,
+        isDestructive: true,
+        onConfirm: () async {
+          Get.back();
+
+          // User does not have a password
+          if (authController.user?.hasPassword == false) {
+            await authController.deleteAccount(password: '');
+            return;
+          }
+
+          // User has a password
+          _showDeleteAccountBottomSheet(context);
+        },
+      ),
+    );
+  }
+
+  void _showDeleteAccountBottomSheet(BuildContext context) {
+    Get.bottomSheet(
+      const DeleteAcountWidget(),
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Dimensions.radiusDefault.r),
+        ),
+      ),
+      enableDrag: true,
     );
   }
 

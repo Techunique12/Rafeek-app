@@ -2,14 +2,19 @@ import 'package:get/get.dart';
 import 'package:rafeek_app/api/api_client.dart';
 import 'package:rafeek_app/features/auth/domain/models/register_model.dart';
 import 'package:rafeek_app/features/auth/domain/repositories/auth_repositories_interface.dart';
+import 'package:rafeek_app/features/auth/services/google_sign_in_service.dart';
 import 'package:rafeek_app/helper/device_helper.dart';
 import 'package:rafeek_app/util/app_constants.dart';
 
 class AuthRepositories implements AuthRepositoriesInterface {
   final ApiClient apiClient;
 
-  AuthRepositories({required this.apiClient});
+  final GoogleSignInService googleSignInService;
 
+  AuthRepositories({
+    required this.apiClient,
+    required this.googleSignInService,
+  });
   @override
   Future<Response> register(RegisterModel model) async {
     final deviceName = await DeviceHelper.getDeviceName();
@@ -139,6 +144,45 @@ class AuthRepositories implements AuthRepositoriesInterface {
     return apiClient.postData(AppConstants.devices, {
       'token': token,
       'platform': platform,
+    });
+  }
+
+  @override
+  Future<Response<dynamic>> signInWithSocial(String provider) async {
+    Map<String, dynamic>? data;
+
+    switch (provider) {
+      case 'google':
+        data = await googleSignInService.signIn();
+        break;
+
+      case 'apple':
+        // data = await appleSignInService.signIn();
+        break;
+
+      default:
+        throw Exception('Unsupported provider');
+    }
+
+    if (data == null) {
+      throw Exception('Login cancelled');
+    }
+
+    final String? idToken = data['idToken'];
+
+    if (idToken == null || idToken.isEmpty) {
+      throw Exception('Unable to get ID token');
+    }
+
+    final String? name = data['name'];
+
+    final deviceName = await DeviceHelper.getDeviceName();
+
+    return apiClient.postData(AppConstants.social, {
+      'provider': provider,
+      'id_token': idToken,
+      'name': name,
+      'device_name': deviceName,
     });
   }
 }

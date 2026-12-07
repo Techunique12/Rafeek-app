@@ -52,4 +52,22 @@ class ValidateCheck {
 
     return null;
   }
+
+  static String? validateAge(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'age_required'.tr;
+    }
+
+    final age = int.tryParse(value.trim());
+
+    if (age == null) {
+      return 'age_invalid'.tr;
+    }
+
+    if (age < 18 || age > 100) {
+      return 'age_range_invalid'.tr;
+    }
+
+    return null;
+  }
 }

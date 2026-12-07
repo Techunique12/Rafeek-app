@@ -21,21 +21,21 @@ class AppOptionsController extends GetxController {
 
   bool isLoading = false;
   bool hasLoaded = false;
+  bool hasError = false;
 
   Future<void> getOptionsTypes({bool forceRefresh = false}) async {
     if (isLoading) return;
-
     if (hasLoaded && !forceRefresh) return;
 
     isLoading = true;
+    hasError = false;
     update();
 
     try {
       final Response response = await appOptionsRepository.getOptionsTypes();
 
       if (response.statusCode != 200 || response.body is! Map) {
-        debugPrint('Get options failed: ${response.statusCode}');
-        return;
+        throw Exception('Failed to load options');
       }
 
       final data = Map<String, dynamic>.from(response.body);
@@ -65,8 +65,12 @@ class AppOptionsController extends GetxController {
         ..addAll(newGoals);
 
       hasLoaded = true;
+      hasError = false;
     } catch (e) {
       debugPrint('Error getting options: $e');
+
+      hasError = true;
+      hasLoaded = false;
     } finally {
       isLoading = false;
       update();
@@ -75,5 +79,6 @@ class AppOptionsController extends GetxController {
 
   void resetLoaded() {
     hasLoaded = false;
+    hasError = false;
   }
 }

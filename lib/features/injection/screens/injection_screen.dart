@@ -194,93 +194,105 @@ class _InjectionScreenState extends State<InjectionScreen> {
     ColorScheme colorScheme,
     InjectionController controller,
   ) {
+    // Settings loading
     if (controller.injectionSettings == null) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: CircularProgressIndicator.adaptive()),
-        ),
-      ];
+      return [_buildLoadingSliver()];
     }
 
-    // Initial loading
+    // Initial history loading
     if (controller.isLoading && !controller.hasLoadedHistory) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: CircularProgressIndicator.adaptive()),
-        ),
-      ];
+      return [_buildLoadingSliver()];
     }
 
-    // Failed to load history
+    // History loading error
     if (!controller.hasLoadedHistory) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: _buildLoadError(colorScheme),
-        ),
-      ];
+      return [_buildErrorSliver(colorScheme)];
     }
 
-    final bool isEnabled = controller.injectionSettings!.enabled;
-    final bool hasHistory = controller.history.isNotEmpty;
+    final settings = controller.injectionSettings!;
+    final hasHistory = controller.history.isNotEmpty;
 
     return [
-      // Injection status and daily dose
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault,
-        ),
-        sliver: SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!isEnabled)
-                _buildInjectionDisabled(colorScheme)
-              else if (controller.injectionTakenToday)
-                _buildAlreadyTakenMessage(colorScheme, controller)
-              else
-                _buildDailyDose(colorScheme, controller),
-
-              // History title only when history exists
-              if (hasHistory) ...[
-                SizedBox(height: 20.h),
-                Text(
-                  'dose_date'.tr,
-                  style: TextStyle(
-                    fontSize: Dimensions.fontSizeDefault.sp,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                SizedBox(height: 5.h),
-              ],
-            ],
-          ),
-        ),
+      // Injection status and history title
+      _buildInjectionContentSliver(
+        colorScheme,
+        controller,
+        isEnabled: settings.enabled,
+        hasHistory: hasHistory,
       ),
 
-      // Show history regardless of injection enabled status
-      if (hasHistory)
-        _buildHistorySliver(colorScheme, controller)
-      else
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Text(
-              isEnabled
-                  ? 'no_results_found'.tr
-                  : 'injection_disabled_description'.tr,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: Dimensions.fontSizeSmall.sp,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ),
+      // Show history only when available
+      if (hasHistory) _buildHistorySliver(colorScheme, controller),
     ];
+  }
+
+  SliverFillRemaining _buildLoadingSliver() {
+    return const SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(child: CircularProgressIndicator.adaptive()),
+    );
+  }
+
+  SliverFillRemaining _buildErrorSliver(ColorScheme colorScheme) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: _buildLoadError(colorScheme),
+    );
+  }
+
+  SliverPadding _buildInjectionContentSliver(
+    ColorScheme colorScheme,
+    InjectionController controller, {
+    required bool isEnabled,
+    required bool hasHistory,
+  }) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeDefault,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildInjectionStatus(
+              colorScheme,
+              controller,
+              isEnabled: isEnabled,
+            ),
+
+            // History title only when history exists
+            if (hasHistory) ...[
+              SizedBox(height: 20.h),
+              Text(
+                'dose_date'.tr,
+                style: TextStyle(
+                  fontSize: Dimensions.fontSizeDefault.sp,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              SizedBox(height: 5.h),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInjectionStatus(
+    ColorScheme colorScheme,
+    InjectionController controller, {
+    required bool isEnabled,
+  }) {
+    if (!isEnabled) {
+      return _buildInjectionDisabled(colorScheme);
+    }
+
+    if (controller.injectionTakenToday) {
+      return _buildAlreadyTakenMessage(colorScheme, controller);
+    }
+
+    return _buildDailyDose(colorScheme, controller);
   }
 
   Widget _buildInjectionDisabled(ColorScheme colorScheme) {
@@ -406,7 +418,7 @@ class _InjectionScreenState extends State<InjectionScreen> {
             height: Dimensions.buttonHeight.h,
             width: Dimensions.buttonWidth.w,
             margin: EdgeInsets.only(top: 10.h),
-            radius: Dimensions.radiusExtraLarge.r,
+            radius: Dimensions.radiusLarge.r,
             isLoading: controller.isLoadingSave,
           ),
         ],

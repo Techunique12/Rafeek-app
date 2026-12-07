@@ -19,6 +19,7 @@ class AppConstants {
   static const String logout = '$_auth/logout';
   static const String logoutAll = '$_auth/logout-all';
   static const String devices = '/api/devices';
+  static const String social = '$_auth/social';
 
   // Options
   static const String options = '/api/options';

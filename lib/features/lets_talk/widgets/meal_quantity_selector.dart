@@ -133,25 +133,29 @@ class MealQuantitySelector extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            CustomButtonWidget(
-              onPressed: controller.goToDecision,
-              buttonText: 'calculate_impact'.tr,
-              fontSize: Dimensions.fontSizeSmall.sp,
-              icon: Icons.arrow_back,
-              height: 44.h,
-              width: 158.5.w,
-              radius: Dimensions.radiusExtraLarge.r,
-              isLoading: controller.isAnalyzing,
+            Expanded(
+              child: CustomButtonWidget(
+                onPressed: controller.goToDecision,
+                buttonText: 'calculate_impact'.tr,
+                fontSize: Dimensions.fontSizeSmall.sp,
+                icon: Icons.arrow_back,
+                height: 44.h,
+                width: 158.5.w,
+                radius: Dimensions.radiusExtraLarge.r,
+                isLoading: controller.isAnalyzing,
+              ),
             ),
-            CustomButtonWidget(
-              onPressed: controller.backToSearch,
-              buttonText: 'back'.tr,
-              fontSize: Dimensions.fontSizeSmall.sp,
-              height: 44.h,
-              width: 158.5.w,
-              transparent: true,
-              isBorder: true,
-              radius: Dimensions.radiusExtraLarge.r,
+            Expanded(
+              child: CustomButtonWidget(
+                onPressed: controller.backToSearch,
+                buttonText: 'back'.tr,
+                fontSize: Dimensions.fontSizeSmall.sp,
+                height: 44.h,
+                width: 158.5.w,
+                transparent: true,
+                isBorder: true,
+                radius: Dimensions.radiusExtraLarge.r,
+              ),
             ),
           ],
         ),

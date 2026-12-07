@@ -530,9 +530,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildGenderWidget(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.inputDecorationTheme.fillColor;
-
     return RadioGroup<Gender>(
       groupValue: gender,
       onChanged: (value) {
@@ -542,50 +539,42 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       },
       child: Row(
         children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-              ),
-              decoration: BoxDecoration(
-                color: color,
-                border: Border.all(
-                  color: theme.disabledColor.withValues(alpha: 0.5),
-                ),
-                borderRadius: BorderRadius.circular(
-                  Dimensions.radiusExtraLarge.r,
-                ),
-              ),
-              child: RadioListTile<Gender>(
-                value: Gender.male,
-                title: Text('male'.tr),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
+          buildGenderTile(value: Gender.male, title: 'male'.tr),
           SizedBox(width: 10.w),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeDefault,
-              ),
-              decoration: BoxDecoration(
-                color: color,
-                border: Border.all(
-                  color: theme.disabledColor.withValues(alpha: 0.5),
-                ),
-                borderRadius: BorderRadius.circular(
-                  Dimensions.radiusExtraLarge.r,
-                ),
-              ),
-              child: RadioListTile<Gender>(
-                value: Gender.female,
-                title: Text('female'.tr),
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
+          buildGenderTile(value: Gender.female, title: 'female'.tr),
         ],
+      ),
+    );
+  }
+
+  Widget buildGenderTile({required Gender value, required String title}) {
+    final theme = Theme.of(context);
+    final color = theme.inputDecorationTheme.fillColor;
+
+    return Expanded(
+      child: Material(
+        color: color ?? theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge.r),
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: theme.disabledColor.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge.r),
+          ),
+          child: RadioListTile<Gender>(
+            value: value,
+            title: Text(
+              title,
+              style: TextStyle(fontSize: Dimensions.fontSizeDefault.sp),
+            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 8.w),
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            activeColor: theme.colorScheme.primary,
+          ),
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rafeek_app/core/enums/social_login_type.dart';
 
 import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 import 'package:rafeek_app/features/auth/domain/models/register_model.dart';
@@ -163,7 +164,7 @@ class AuthController extends GetxController {
           await authRepository.clearCredentials();
         }
 
-        if (_user?.age == null) {
+        if (_user?.isNewUser == true) {
           Get.offAllNamed(RouteHelper.profileSetup);
         } else {
           Get.offAllNamed(RouteHelper.initial);
@@ -441,16 +442,69 @@ class AuthController extends GetxController {
 
           final statusCode = response.statusCode ?? 0;
 
-          if (statusCode < 200 || statusCode >= 300) {
-            debugPrint('Register device failed: $statusCode');
+          if (statusCode >= 200 && statusCode < 300) {
+            debugPrint('Push device registered successfully');
+            return true;
           }
 
-          debugPrint('Push device registered successfully');
+          debugPrint(
+            'Push device registration failed: '
+            '$statusCode - ${response.body}',
+          );
+
+          return false;
         },
       );
     } catch (e, stackTrace) {
       debugPrint('Register push device error: $e');
       debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> signInWithSocial({required SocialLoginType provider}) async {
+    if (_isLoading) return;
+
+    _isLoading = true;
+    update();
+
+    try {
+      final response = await authRepository.signInWithSocial(provider.name);
+
+      final statusCode = response.statusCode ?? 0;
+
+      if (statusCode >= 200 && statusCode < 300) {
+        final body = response.body;
+        final token = body['token'];
+
+        if (token == null || token.toString().isEmpty) {
+          throw Exception('Social login succeeded but token is missing');
+        }
+
+        _user = UserModel.fromJson(body['user']);
+
+        // Save new token
+        await authRepository.saveToken(token.toString());
+
+        // Clear old Remember Me credentials
+        await authRepository.clearCredentials();
+        _isRememberMe = false;
+
+        // Register push device
+        await _registerPushDevice();
+
+        // Navigate
+        if (_user?.isNewUser == true) {
+          Get.offAllNamed(RouteHelper.profileSetup);
+        } else {
+          Get.offAllNamed(RouteHelper.initial);
+        }
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Error signing in with ${provider.name}: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _isLoading = false;
+      update();
     }
   }
 

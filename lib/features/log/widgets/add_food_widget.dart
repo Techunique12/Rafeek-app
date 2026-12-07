@@ -205,7 +205,6 @@ class _AddFoodWidgetState extends State<AddFoodWidget> {
         return Container(
           margin: EdgeInsets.only(bottom: 12.h),
           decoration: BoxDecoration(
-            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge.r),
             boxShadow: [
               BoxShadow(
@@ -215,38 +214,38 @@ class _AddFoodWidgetState extends State<AddFoodWidget> {
               ),
             ],
           ),
-          child: CheckboxListTile(
-            value: isSelected,
-
-            // نمرر موديل الطعام بالكامل وليس الـ ID فقط.
-            onChanged: (value) {
-              controller.toggleFood(food, value);
-            },
-
-            activeColor: colorScheme.primary,
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 10.w,
-              vertical: 4.h,
-            ),
-
-            title: Text(
-              food.name,
-              style: TextStyle(
-                color: colorScheme.onSurface,
-                fontSize: Dimensions.fontSizeDefault.sp,
-                fontWeight: FontWeight.w500,
+          child: Material(
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge.r),
+            clipBehavior: Clip.antiAlias,
+            child: CheckboxListTile(
+              value: isSelected,
+              onChanged: (value) {
+                controller.toggleFood(food, value);
+              },
+              activeColor: colorScheme.primary,
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 10.w,
+                vertical: 4.h,
               ),
-            ),
-
-            subtitle: Padding(
-              padding: EdgeInsets.only(top: 5.h),
-              child: Text(
-                '${'protein_amount'.trParams({'amount': '${food.protein}'})} • '
-                '${'carbs_amount'.trParams({'amount': '${food.carbs}'})}',
+              title: Text(
+                '${food.name} ${food.servingGrams}${'gram'.tr}',
                 style: TextStyle(
-                  color: colorScheme.onSurfaceVariant,
-                  fontSize: Dimensions.fontSizeSmall.sp,
+                  color: colorScheme.onSurface,
+                  fontSize: Dimensions.fontSizeDefault.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: Padding(
+                padding: EdgeInsets.only(top: 5.h),
+                child: Text(
+                  '${'protein_amount'.trParams({'amount': '${food.protein}'})} • '
+                  '${'carbs_amount'.trParams({'amount': '${food.carbs}'})}',
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: Dimensions.fontSizeSmall.sp,
+                  ),
                 ),
               ),
             ),

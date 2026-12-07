@@ -110,7 +110,7 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
       return;
     }
 
-    if (authController.user?.age == null) {
+    if (authController.user?.isNewUser == true) {
       await _completeProgress();
 
       if (!mounted) return;

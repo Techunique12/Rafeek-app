@@ -71,10 +71,11 @@ class FoodItemCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 5.h),
+
             Text(
-              'one_piece_calories'.trParams({'calories': calories.toString()}),
+              '${food.unit} ${food.servingGrams} ${'gram'.tr} = $calories ${'sos_calories'.tr}',
               style: TextStyle(
-                color: colorScheme.outlineVariant,
+                color: colorScheme.onSurfaceVariant,
                 fontSize: Dimensions.fontSizeExtraSmall.sp,
               ),
             ),

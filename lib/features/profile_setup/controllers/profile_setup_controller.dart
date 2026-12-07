@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import 'package:rafeek_app/core/enums/gender_enum.dart';
 import 'package:rafeek_app/core/widgets/custom_snackbar_widget.dart';
 import 'package:rafeek_app/features/auth/controllers/auth_controller.dart';
@@ -10,16 +11,22 @@ import 'package:rafeek_app/helper/route_helper.dart';
 
 class ProfileSetupController extends GetxController {
   final ProfileSetupRepositoryInterface profileSetupRepository;
+
   ProfileSetupController({required this.profileSetupRepository});
 
   final PageController pageController = PageController();
 
   final int pageCount = 6;
 
-  int currentPage = 1;
+  int currentPage = 0;
 
   bool get isFirstPage => currentPage == 0;
   bool get isLastPage => currentPage == pageCount - 1;
+
+  final List<GlobalKey<FormState>> formKeys = List.generate(
+    6,
+    (_) => GlobalKey<FormState>(),
+  );
 
   final TextEditingController ageController = TextEditingController();
 
@@ -48,21 +55,46 @@ class ProfileSetupController extends GetxController {
     update();
   }
 
+  bool _validateCurrentPage() {
+    switch (currentPage) {
+      case 0:
+        final isFormValid = formKeys[0].currentState?.validate() ?? false;
+
+        if (!isFormValid || gender == null) {
+          if (gender == null) {
+            showCustomSnackBar('complete_required_data'.tr);
+          }
+          return false;
+        }
+
+        return true;
+
+      case 4:
+        if (goalKey == null) {
+          showCustomSnackBar('complete_required_data'.tr);
+          return false;
+        }
+        return true;
+
+      case 5:
+        if (activityLevel == null) {
+          showCustomSnackBar('complete_required_data'.tr);
+          return false;
+        }
+        return true;
+
+      default:
+        return true;
+    }
+  }
+
   void nextPage() {
-    if (ageController.text.trim().isEmpty || gender == null) {
-      showCustomSnackBar('complete_required_data'.tr);
-      return;
-    }
+    if (_isLoading) return;
 
-    if (currentPage == 4 && goalKey == null) {
-      showCustomSnackBar('complete_required_data'.tr);
-      return;
-    }
-    if (currentPage == 5 && activityLevel == null) {
-      showCustomSnackBar('complete_required_data'.tr);
-      return;
-    }
+    // Validate current page before navigation.
+    if (!_validateCurrentPage()) return;
 
+    // Finish profile setup.
     if (isLastPage) {
       finishSetup();
       return;
@@ -75,7 +107,7 @@ class ProfileSetupController extends GetxController {
   }
 
   void previousPage() {
-    if (isFirstPage) return;
+    if (isFirstPage || _isLoading) return;
 
     pageController.previousPage(
       duration: const Duration(milliseconds: 100),
@@ -118,22 +150,23 @@ class ProfileSetupController extends GetxController {
     update();
   }
 
-  void finishSetup() async {
+  Future<void> finishSetup() async {
     if (_isLoading) return;
 
     _isLoading = true;
     update();
 
     try {
-      ProfileSetupModel model = ProfileSetupModel(
+      final model = ProfileSetupModel(
         activityLevel: activityLevel!,
         gender: gender!,
-        age: int.parse(ageController.text),
+        age: int.parse(ageController.text.trim()),
         goal: goalKey!,
         height: height,
         usesWeightLossInjections: usesWeightLossInjections,
         weight: weight,
       );
+
       final Response response = await profileSetupRepository
           .saveProfileOnboarding(model);
 
@@ -148,9 +181,12 @@ class ProfileSetupController extends GetxController {
         authController.updateUser(UserModel.fromJson(data));
 
         Get.offAllNamed(RouteHelper.calories, arguments: calories);
+      } else {
+        showCustomSnackBar(response.statusText ?? 'something_went_wrong'.tr);
       }
     } catch (e) {
-      debugPrint('Error finish profile Setup: $e');
+      debugPrint('Error finish profile setup: $e');
+      showCustomSnackBar('something_went_wrong'.tr);
     } finally {
       _isLoading = false;
       update();

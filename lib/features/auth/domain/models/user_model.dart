@@ -28,6 +28,7 @@ class UserModel {
   final String? trialEndsAt;
   final String? emailVerifiedAt;
   final String? createdAt;
+  final bool hasPassword;
 
   UserModel({
     required this.id,
@@ -52,6 +53,7 @@ class UserModel {
     this.trialEndsAt,
     this.emailVerifiedAt,
     this.createdAt,
+    required this.hasPassword,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -86,6 +88,7 @@ class UserModel {
       trialEndsAt: json['trial_ends_at'],
       emailVerifiedAt: json['email_verified_at'],
       createdAt: json['created_at'],
+      hasPassword: json['has_password'],
     );
   }
 
@@ -139,6 +142,7 @@ class UserModel {
     String? trialEndsAt,
     String? emailVerifiedAt,
     String? createdAt,
+    bool? hasPassword,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -165,6 +169,7 @@ class UserModel {
       trialEndsAt: trialEndsAt ?? this.trialEndsAt,
       emailVerifiedAt: emailVerifiedAt ?? this.emailVerifiedAt,
       createdAt: createdAt ?? this.createdAt,
+      hasPassword: hasPassword ?? this.hasPassword,
     );
   }
 
@@ -190,4 +195,13 @@ class UserModel {
         return null;
     }
   }
+
+  bool get isProfileCompleted =>
+      age != null &&
+      gender != null &&
+      weight != null &&
+      height != null &&
+      goal != null;
+
+  bool get isNewUser => !isProfileCompleted;
 }

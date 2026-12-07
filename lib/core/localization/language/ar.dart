@@ -80,6 +80,9 @@ const Map<String, String> ar = {
   'profile_description_4': 'نحتاج هذه البيانات لحساب سعراتك بدقة',
   'profile_title_5': ' مستوى نشاطك؟',
   'profile_description_5': 'نحتاجها لحساب سعراتك بدقة',
+  "age_required": "العمر مطلوب",
+  "age_invalid": "من فضلك أدخل عمراً صحيحاً",
+  "age_range_invalid": "يجب أن يكون العمر بين 18 و100 سنة",
 
   // Personal Information
   'age': 'السن',
@@ -129,6 +132,8 @@ const Map<String, String> ar = {
   'error': 'خطأ',
   'success': 'تم بنجاح',
   'retry': 'إعادة المحاولة',
+  'failed_to_load_options': 'فشل تحميل البيانات',
+  'check_connection_and_try_again': 'تأكد من اتصالك بالإنترنت وحاول مرة أخرى',
 
   // Validation
   'name_required': 'يرجى إدخال الاسم',
@@ -275,7 +280,6 @@ const Map<String, String> ar = {
   'change_quantity': 'تغيير الكمية',
   'calculate_and_log_meal': 'قرر واحسب - سجل الوجبة',
   'percentage_of_remaining': '@percent% من متبقيك',
-  'one_piece_calories': 'قطعة الواحدة = @calories كالوري',
   'total_consumed': 'المستهلك',
   'meal_saved_successfully': 'تم حفظ الوجبة بنجاح',
 
@@ -313,6 +317,7 @@ const Map<String, String> ar = {
   'selected_calories_below_required':
       'السعرات المحددة أكثر من السعرات المتبقية.',
   'failed_to_add_foods': 'فشل في إضافة الأطعمة، حاول مرة أخرى',
+  'gram': 'غ',
 
   // Progress
   'current_weight': 'الوزن الحالي',

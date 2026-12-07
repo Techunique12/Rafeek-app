@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
 import 'package:rafeek_app/features/profile_setup/controllers/profile_setup_controller.dart';
 import 'package:rafeek_app/features/profile_setup/widgets/activity_level_page.dart';
@@ -21,9 +22,9 @@ class ProfileSetupScreen extends StatelessWidget {
         return PopScope(
           canPop: controller.isFirstPage,
           onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-
-            controller.previousPage();
+            if (!didPop) {
+              controller.previousPage();
+            }
           },
           child: Scaffold(
             appBar: AppBar(
@@ -49,24 +50,32 @@ class ProfileSetupScreen extends StatelessWidget {
                 ],
               ),
               actions: [
-                CustomButtonWidget(
-                  onPressed: controller.previousPage,
-                  buttonText:
-                      '${controller.currentPage + 1} ${'from'.tr} ${controller.pageCount}'
-                          .tr,
-                  fontSize: Dimensions.fontSizeSmall,
-                  textColor: Theme.of(context).primaryColor,
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: Dimensions.paddingSizeDefault.w,
+                    vertical: 8.h,
+                  ),
                   margin: EdgeInsets.symmetric(
                     horizontal: Dimensions.paddingSizeDefault.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      context,
+                    ).primaryColor.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    '${controller.currentPage + 1} ${'from'.tr} ${controller.pageCount}',
+                    style: TextStyle(
+                      fontSize: Dimensions.fontSizeSmall.sp,
+                      color: Theme.of(context).primaryColor,
+                    ),
                   ),
                 ),
               ],
             ),
-
             floatingActionButtonLocation:
                 FloatingActionButtonLocation.centerFloat,
-
             floatingActionButton: CustomButtonWidget(
               onPressed: controller.nextPage,
               buttonText: 'next'.tr,
@@ -74,7 +83,6 @@ class ProfileSetupScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 12.h),
               width: Dimensions.buttonWidth.w,
             ),
-
             body: Padding(
               padding: controller.isLastPage
                   ? EdgeInsets.zero
@@ -82,7 +90,7 @@ class ProfileSetupScreen extends StatelessWidget {
               child: PageView(
                 controller: controller.pageController,
                 onPageChanged: controller.onPageChanged,
-                physics: NeverScrollableScrollPhysics(),
+                physics: const NeverScrollableScrollPhysics(),
                 children: const [
                   BasicInfoPage(),
                   WeightPage(),

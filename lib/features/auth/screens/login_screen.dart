@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rafeek_app/core/enums/social_login_type.dart';
 
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
 import 'package:rafeek_app/core/widgets/custom_text_field.dart';
@@ -313,7 +314,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             SocialLoginWidget(image: Images.apple),
                             SizedBox(width: 17.w),
-                            SocialLoginWidget(image: Images.google),
+                            SocialLoginWidget(
+                              image: Images.google,
+                              onTap: () => authController.signInWithSocial(
+                                provider: SocialLoginType.google,
+                              ),
+                            ),
                           ],
                         ),
 

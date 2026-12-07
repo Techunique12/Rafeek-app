@@ -18,12 +18,12 @@ class InjectionRepository implements InjectionRepositoryInterface {
   }
 
   @override
-  Future<Response<dynamic>> getInjectionsSettings() {
+  Future<Response> getInjectionsSettings() {
     return apiClient.getData(AppConstants.injectionsSettings);
   }
 
   @override
-  Future<Response<dynamic>> updateInjectionsSettings(
+  Future<Response> updateInjectionsSettings(
     bool isEnabled,
     String injectionName,
   ) {

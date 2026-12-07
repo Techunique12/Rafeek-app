@@ -87,6 +87,9 @@ const Map<String, String> en = {
       'We need this information to calculate your calories accurately',
   'profile_title_5': ' activity level?',
   'profile_description_5': 'We need this to calculate your calories accurately',
+  "age_required": "Age is required",
+  "age_invalid": "Please enter a valid age",
+  "age_range_invalid": "Age must be between 18 and 100",
 
   // Personal Information
   'age': 'Age',
@@ -136,6 +139,9 @@ const Map<String, String> en = {
   'error': 'Error',
   'success': 'Success',
   'retry': 'Retry',
+  'failed_to_load_options': 'Failed to load data',
+  'check_connection_and_try_again':
+      'Please check your internet connection and try again',
 
   // Validation
   'name_required': 'Please enter your name',
@@ -285,7 +291,6 @@ const Map<String, String> en = {
   'change_quantity': 'Change Quantity',
   'calculate_and_log_meal': 'Decide & Log Meal',
   'percentage_of_remaining': '@percent% of remaining',
-  'one_piece_calories': 'One piece = @calories kcal',
   'total_consumed': 'Total Consumed',
   'meal_saved_successfully': 'Meal saved successfully',
 
@@ -324,6 +329,7 @@ const Map<String, String> en = {
   'selected_calories_below_required':
       'The selected calories exceed the remaining calories.',
   'failed_to_add_foods': 'Failed to add foods. Please try again.',
+  'gram': 'g',
 
   // Progress
   'current_weight': 'Current Weight',

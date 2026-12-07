@@ -27,7 +27,7 @@ class NotificationService extends GetxService {
   bool _isAuthenticated = false;
   bool _isSyncingToken = false;
 
-  Future<void> Function(String token)? _registerDeviceCallback;
+  Future<bool> Function(String token)? _registerDeviceCallback;
 
   String? get fcmToken => _fcmToken;
 
@@ -40,7 +40,7 @@ class NotificationService extends GetxService {
 
     await _createNotificationChannel();
 
-    _configureForegroundPresentation();
+    await _configureForegroundPresentation();
 
     _listenToMessages();
 
@@ -105,7 +105,7 @@ class NotificationService extends GetxService {
 
   Future<String?> getFcmToken() async {
     try {
-      // On iOS, wait until APNs token is available.
+      // iOS: Wait for APNs token.
       if (GetPlatform.isIOS) {
         final apnsToken = await _messaging.getAPNSToken();
 
@@ -115,8 +115,6 @@ class NotificationService extends GetxService {
         }
       }
 
-      // Deprecated API, retained for compatibility
-      // with the existing Laravel /devices endpoint.
       final token = await _messaging.getToken();
 
       if (token != null && token.isNotEmpty) {
@@ -140,7 +138,7 @@ class NotificationService extends GetxService {
         _fcmToken = newToken;
 
         if (_isAuthenticated) {
-          await _syncTokenWithBackend();
+          await _registerTokenWithBackend(newToken);
         }
       },
       onError: (error) {
@@ -150,7 +148,7 @@ class NotificationService extends GetxService {
   }
 
   Future<void> registerDeviceAfterLogin({
-    required Future<void> Function(String token) registerDevice,
+    required Future<bool> Function(String token) registerDevice,
   }) async {
     _isAuthenticated = true;
 
@@ -167,19 +165,43 @@ class NotificationService extends GetxService {
     try {
       final token = await getFcmToken();
 
-      if (token == null || token.isEmpty) return;
+      if (token == null || token.isEmpty) {
+        log('FCM token is empty');
+        return;
+      }
 
-      final callback = _registerDeviceCallback;
-
-      if (callback == null) return;
-
-      await callback(token);
-
-      log('Device registered successfully');
+      await _registerTokenWithBackend(token);
     } catch (e, stackTrace) {
-      log('Device registration failed', error: e, stackTrace: stackTrace);
+      log('Device synchronization failed', error: e, stackTrace: stackTrace);
     } finally {
       _isSyncingToken = false;
+    }
+  }
+
+  Future<bool> _registerTokenWithBackend(String token) async {
+    if (!_isAuthenticated) return false;
+
+    final callback = _registerDeviceCallback;
+
+    if (callback == null) {
+      log('Device registration callback is missing');
+      return false;
+    }
+
+    try {
+      final isRegistered = await callback(token);
+
+      if (isRegistered) {
+        log('Device registered successfully');
+      } else {
+        log('Device registration failed');
+      }
+
+      return isRegistered;
+    } catch (e, stackTrace) {
+      log('Device registration error', error: e, stackTrace: stackTrace);
+
+      return false;
     }
   }
 
@@ -191,10 +213,10 @@ class NotificationService extends GetxService {
   }
 
   void _listenToMessages() {
-    // Foreground.
+    // Foreground notification.
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
 
-    // Background -> notification clicked.
+    // App in background -> notification clicked.
     FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteNotificationTap);
   }
 
@@ -203,9 +225,7 @@ class NotificationService extends GetxService {
 
     if (notification == null) return;
 
-    // iOS displays foreground notification natively
-    // through setForegroundNotificationPresentationOptions.
-    // Avoid displaying it twice.
+    // iOS handles foreground presentation natively.
     if (GetPlatform.isIOS) return;
 
     await _localNotifications.show(
@@ -228,10 +248,14 @@ class NotificationService extends GetxService {
   }
 
   Future<void> handleInitialMessage() async {
-    final message = await _messaging.getInitialMessage();
+    try {
+      final message = await _messaging.getInitialMessage();
 
-    if (message != null) {
-      _handleRemoteNotificationTap(message);
+      if (message != null) {
+        _handleRemoteNotificationTap(message);
+      }
+    } catch (e, stackTrace) {
+      log('Initial notification error', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -246,8 +270,8 @@ class NotificationService extends GetxService {
       final data = jsonDecode(payload) as Map<String, dynamic>;
 
       _navigateToNotification(data);
-    } catch (e) {
-      log('Invalid notification payload: $e');
+    } catch (e, stackTrace) {
+      log('Invalid notification payload', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -258,15 +282,16 @@ class NotificationService extends GetxService {
 
     switch (type) {
       case 'notification':
-        // Get.toNamed('/notifications');
+        // Get.toNamed(RouteHelper.notifications);
         break;
 
       case 'meal':
-        // Get.toNamed('/dashboard');
+        // Get.toNamed(RouteHelper.dashboard);
         break;
 
       default:
-      // Get.toNamed('/notifications');
+        // Get.toNamed(RouteHelper.notifications);
+        break;
     }
   }
 }

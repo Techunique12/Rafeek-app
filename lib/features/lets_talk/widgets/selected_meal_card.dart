@@ -8,10 +8,7 @@ import 'package:rafeek_app/util/dimensions.dart';
 class SelectedMealCard extends StatelessWidget {
   final LetsTalkController controller;
 
-  const SelectedMealCard({
-    super.key,
-    required this.controller,
-  });
+  const SelectedMealCard({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +56,7 @@ class SelectedMealCard extends StatelessWidget {
           ),
           SizedBox(height: 5.h),
           Text(
-            'one_piece_calories'.trParams({
-              'calories': food.calories.round().toString(),
-            }),
+            '${food.unit} ${food.servingGrams} ${'gram'.tr} = $calories ${'sos_calories'.tr}',
             style: TextStyle(fontSize: Dimensions.fontSizeExtraSmall.sp),
           ),
         ],

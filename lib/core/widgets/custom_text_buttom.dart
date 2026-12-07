@@ -138,7 +138,7 @@ class CustomButtonWidget extends StatelessWidget {
           'loading'.tr,
           style: TextStyle(
             color: foregroundColor,
-            fontSize: fontSize ?? Dimensions.fontSizeDefault.sp,
+            fontSize: fontSize ?? Dimensions.fontSizeSmall.sp,
             fontWeight: fontWeight,
           ),
         ),
@@ -160,18 +160,23 @@ class CustomButtonWidget extends StatelessWidget {
           height: iconAndTextVertical ? Dimensions.paddingSizeExtraSmall : 0,
         ),
 
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          buttonText,
-          maxLines: 1,
-          style: TextStyle(
-            color: foregroundColor,
-            fontSize: fontSize ?? Dimensions.fontSizeDefault.sp,
-            fontWeight: fontWeight,
-            decoration: decoration,
-            decorationColor: textColor,
-            decorationThickness: 0.3,
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Text(
+            buttonText,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: TextStyle(
+              color: foregroundColor,
+              fontSize: fontSize ?? Dimensions.fontSizeDefault.sp,
+              fontWeight: fontWeight,
+              decoration: decoration,
+              decorationColor: foregroundColor,
+              decorationThickness: 0.3,
+            ),
           ),
         ),
       ),
