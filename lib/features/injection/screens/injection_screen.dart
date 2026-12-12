@@ -360,11 +360,13 @@ class _InjectionScreenState extends State<InjectionScreen> {
     ColorScheme colorScheme,
     InjectionController controller,
   ) {
-    final injection = controller.todayInjection;
     final status = controller.injection?.status;
+    final injection = controller.todayInjection;
 
-    final takenAt = injection?.takenAt;
-    final dose = injection?.dose.toString() ?? '-';
+    final takenAt = injection?.takenAt ?? status?.lastTakenAt;
+    final dose = injection?.dose ?? status?.lastDose;
+
+    final doseText = dose?.toString() ?? '-';
     final unit = controller.injectionSettings?.injection?.unit ?? 'mg';
 
     final date = takenAt?.formatDoseDate ?? '-';
@@ -387,7 +389,7 @@ class _InjectionScreenState extends State<InjectionScreen> {
               Expanded(
                 child: Text(
                   'injection_token'.trParams({
-                    'dose': '$dose $unit',
+                    'dose': '$doseText $unit',
                     'date': date,
                     'time': time,
                   }),
@@ -496,7 +498,11 @@ class _InjectionScreenState extends State<InjectionScreen> {
     ColorScheme colorScheme,
     InjectionController controller,
   ) {
-    final history = controller.history;
+    final groups = controller.groupedHistory;
+
+    if (groups.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
 
     return SliverPadding(
       padding: EdgeInsets.symmetric(
@@ -504,25 +510,50 @@ class _InjectionScreenState extends State<InjectionScreen> {
         vertical: 5.h,
       ),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate((context, index) {
-          if (index >= history.length) {
-            return Padding(
+        delegate: SliverChildListDelegate([
+          ...groups.entries.map((entry) {
+            final records = entry.value;
+
+            final groupName = controller.getInjectionGroupName(records.first);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Injection name
+                Padding(
+                  padding: EdgeInsets.only(top: 10.h, bottom: 8.h),
+                  child: Text(
+                    groupName,
+                    style: TextStyle(
+                      fontSize: Dimensions.fontSizeDefault.sp,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+
+                // Same original dose item design
+                ...records.map((injection) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 10.h),
+                    child: _buildDoseItem(
+                      colorScheme,
+                      date: injection.takenAt?.formatDoseDate ?? '-',
+                      amount: injection.dose.toString(),
+                    ),
+                  );
+                }),
+              ],
+            );
+          }),
+
+          // Pagination loader
+          if (controller.isLoadingMore)
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 12.h),
               child: const Center(child: CircularProgressIndicator.adaptive()),
-            );
-          }
-
-          final injection = history[index];
-
-          return Padding(
-            padding: EdgeInsets.only(bottom: 10.h),
-            child: _buildDoseItem(
-              colorScheme,
-              date: injection.takenAt?.formatDoseDate ?? '-',
-              amount: injection.dose.toString(),
             ),
-          );
-        }, childCount: history.length + (controller.isLoadingMore ? 1 : 0)),
+        ]),
       ),
     );
   }

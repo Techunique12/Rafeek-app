@@ -294,4 +294,8 @@ class NotificationService extends GetxService {
         break;
     }
   }
+
+  Future<void> clearAllNotifications() async {
+    await _localNotifications.cancelAll();
+  }
 }

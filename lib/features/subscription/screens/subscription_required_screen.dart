@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:rafeek_app/core/widgets/custom_sheet_handle.dart';
 import 'package:rafeek_app/core/widgets/custom_text_buttom.dart';
-import 'package:rafeek_app/features/auth/controllers/auth_controller.dart';
 
 import 'package:rafeek_app/features/subscription/bindings/subscription_binding.dart';
 import 'package:rafeek_app/features/subscription/controllers/subscription_controller.dart';
@@ -60,7 +59,7 @@ class _SubscriptionRequiredScreenState
 
     return GetBuilder<SubscriptionController>(
       builder: (controller) {
-        final plan = controller.subscriptionPlana;
+        final plan = controller.subscriptionPlan;
 
         return AnimatedSize(
           duration: const Duration(milliseconds: 250),
@@ -162,50 +161,51 @@ class _SubscriptionRequiredScreenState
                   ),
 
                   SizedBox(height: 24.h),
-                  GetBuilder<AuthController>(
-                    builder: (authController) {
-                      final isPremium = authController.isPremium;
-                      final trialEndsAt = authController.user?.trialEndsAt;
-
-                      // Preserve the existing visibility condition.
-                      if (!isPremium && trialEndsAt == null) {
-                        return CustomButtonWidget(
-                          width: Dimensions.buttonWidth.w,
-                          onPressed: () {
-                            if (Get.isBottomSheetOpen ?? false) Get.close(1);
-                            Get.bottomSheet(
-                              const SubscriptionPlansWidget(),
-                              isScrollControlled: true,
-                              ignoreSafeArea: false,
-                              backgroundColor: Theme.of(
-                                context,
-                              ).scaffoldBackgroundColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(
-                                    Dimensions.radiusDefault.r,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          buttonText: 'try_premium_free_7_days'.tr,
-                          icon: Icons.auto_awesome,
-                          iconColor: Colors.amber.shade200,
+                  if (controller.subscriptionPlan?.trialAvailable == true)
+                    CustomButtonWidget(
+                      width: Dimensions.buttonWidth.w,
+                      onPressed: () {
+                        if (Get.isBottomSheetOpen ?? false) Get.close(1);
+                        Get.bottomSheet(
+                          const SubscriptionPlansWidget(),
+                          isScrollControlled: true,
+                          ignoreSafeArea: false,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).scaffoldBackgroundColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(Dimensions.radiusDefault.r),
+                            ),
+                          ),
                         );
-                      }
+                      },
+                      buttonText: 'try_premium_free_7_days'.tr,
+                      icon: Icons.auto_awesome,
+                      iconColor: Colors.amber.shade200,
+                    )
+                  else
+                    CustomButtonWidget(
+                      width: Dimensions.buttonWidth.w,
+                      onPressed: () {
+                        if (Get.isBottomSheetOpen ?? false) Get.close(1);
+                        Get.bottomSheet(
+                          const SubscriptionPlansWidget(),
+                          isScrollControlled: true,
+                          ignoreSafeArea: false,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).scaffoldBackgroundColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(Dimensions.radiusDefault.r),
+                            ),
+                          ),
+                        );
+                      },
+                      buttonText: 'subscribe_now'.tr,
+                    ),
 
-                      return CustomButtonWidget(
-                        width: Dimensions.buttonWidth.w,
-                        onPressed: () {
-                          // TODO:
-                          // Call the trial method from
-                          // SubscriptionController here.
-                        },
-                        buttonText: 'subscribe_now'.tr,
-                      );
-                    },
-                  ),
                   SizedBox(height: 10.h),
 
                   // Premium benefits

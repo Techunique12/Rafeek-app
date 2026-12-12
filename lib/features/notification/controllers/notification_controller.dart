@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:rafeek_app/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:rafeek_app/features/notification/domain/models/notification_model.dart';
 import 'package:rafeek_app/features/notification/domain/repositories/notification_repository_interface.dart';
+import 'package:rafeek_app/features/notification/services/notification_service.dart';
 
 class NotificationController extends GetxController {
   final NotificationRepositoryInterface notificatonRepository;
@@ -33,7 +34,16 @@ class NotificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+
+    _clearSystemNotifications();
+
     getNotifications();
+  }
+
+  Future<void> _clearSystemNotifications() async {
+    if (!Get.isRegistered<NotificationService>()) return;
+
+    await Get.find<NotificationService>().clearAllNotifications();
   }
 
   /// Load the first page.

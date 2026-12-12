@@ -27,7 +27,7 @@ class _SubscriptionPlansWidgetState extends State<SubscriptionPlansWidget> {
       height: 750.h,
       child: GetBuilder<SubscriptionController>(
         builder: (controller) {
-          final subscription = controller.subscriptionPlana;
+          final subscription = controller.subscriptionPlan;
           final plans = subscription?.plans ?? [];
           final features = subscription?.features ?? [];
           if (controller.isLoading) {
@@ -251,13 +251,15 @@ class _SubscriptionPlansWidgetState extends State<SubscriptionPlansWidget> {
 
                 SizedBox(height: 14.h),
 
-                // Start free trial.
+                // Start subscription.
                 Center(
                   child: CustomButtonWidget(
-                    onPressed: () => controller.startFreeTrial(
+                    onPressed: () => controller.startSubscription(
                       plan: plans[selectedPlanIndex].key,
                     ),
-                    buttonText: 'start_free_trial_7_days'.tr,
+                    buttonText: controller.subscriptionPlan?.trialEndsAt != null
+                        ? 'subscribe_now'.tr
+                        : 'start_free_trial_7_days'.tr,
                     icon: Icons.auto_awesome,
                     iconColor: Colors.amber.shade200,
                     width: Dimensions.buttonWidth.w,

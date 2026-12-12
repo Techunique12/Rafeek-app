@@ -13,8 +13,8 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface {
   }
 
   @override
-  Future<Response> startFreeTrial(String plan) {
-    return apiClient.postData(AppConstants.subscriptionTrial, {'plan': plan});
+  Future<Response> startSubscription(String plan) {
+    return apiClient.postData(AppConstants.subscription, {'plan': plan});
   }
 
   @override

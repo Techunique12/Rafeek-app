@@ -63,9 +63,7 @@ class InjectionController extends GetxController {
   double get lastDose => history.isNotEmpty ? history.first.dose : 0;
 
   bool get injectionTakenToday {
-    return history.any(
-      (injection) => injection.takenAt?.isSameDate(DateTime.now()) == true,
-    );
+    return _injection?.status?.takenOnDate == true;
   }
 
   bool get canSaveDose =>
@@ -286,6 +284,28 @@ class InjectionController extends GetxController {
       _isUpdatingSettings = false;
       update();
     }
+  }
+
+  Map<String, List<InjectionRecordModel>> get groupedHistory {
+    final Map<String, List<InjectionRecordModel>> groups = {};
+
+    for (final record in history) {
+      final key = record.name.trim().isNotEmpty
+          ? record.name.trim().toLowerCase()
+          : 'unknown';
+
+      groups.putIfAbsent(key, () => []);
+      groups[key]!.add(record);
+    }
+
+    return groups;
+  }
+
+  String getInjectionGroupName(InjectionRecordModel record) {
+    if (record.nameLabel.trim().isNotEmpty) {
+      return record.nameLabel;
+    }
+    return 'نوع الحقن غير معروف';
   }
 
   @override

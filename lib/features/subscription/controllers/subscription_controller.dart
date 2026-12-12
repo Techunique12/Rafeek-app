@@ -8,8 +8,8 @@ class SubscriptionController extends GetxController {
   final SubscriptionRepositoryInterface subscriptionRepository;
   SubscriptionController({required this.subscriptionRepository});
 
-  SubscriptionModel? _subscriptionPlana;
-  SubscriptionModel? get subscriptionPlana => _subscriptionPlana;
+  SubscriptionModel? _subscriptionPlan;
+  SubscriptionModel? get subscriptionPlan => _subscriptionPlan;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -35,7 +35,7 @@ class SubscriptionController extends GetxController {
       if (response.statusCode == 200) {
         final data = response.body;
 
-        _subscriptionPlana = SubscriptionModel.fromJson(data);
+        _subscriptionPlan = SubscriptionModel.fromJson(data);
       }
     } catch (e) {
       debugPrint('Error geting subscription plans: $e');
@@ -45,13 +45,13 @@ class SubscriptionController extends GetxController {
     }
   }
 
-  Future<void> startFreeTrial({required String plan}) async {
+  Future<void> startSubscription({required String plan}) async {
     if (_isActionLoading) return;
 
     _isActionLoading = true;
     update();
     try {
-      final Response response = await subscriptionRepository.startFreeTrial(
+      final Response response = await subscriptionRepository.startSubscription(
         plan,
       );
 
